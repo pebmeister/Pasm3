@@ -7,7 +7,7 @@
     jsr     GetKey
     jsr     Test_FIX16_MUL
 
-Loop;
+Loop:
     jmp Loop
     ; rts
 
