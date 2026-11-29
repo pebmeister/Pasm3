@@ -1,11 +1,15 @@
 
     .basic_hdr
-    ;jsr     Test_FIX16_ADD
-    ;jsr     GetKey
-    ;jsr     Test_FIX16_SUB
-    ;jsr     GetKey
+
+    jsr     Test_FIX16_ADD
+    jsr     GetKey
+    jsr     Test_FIX16_SUB
+    jsr     GetKey
     jsr     Test_FIX16_MUL
-    rts
+
+Loop;
+    jmp Loop
+    ; rts
 
     .inc "test.asm"
     .inc "Fix16.asm"
