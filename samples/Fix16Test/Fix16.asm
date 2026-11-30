@@ -59,9 +59,6 @@ FIX16_SUB:
 ;********************************************
 
 FIX16_MUL:
-            ldx     #0
-            lda     #0
-
             ; Copy operand A to working storage
             ldy     #0
             lda     (FIX16_A_PTR),y
