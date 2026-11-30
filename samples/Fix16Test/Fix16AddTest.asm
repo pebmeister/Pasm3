@@ -1,120 +1,41 @@
 Test_FIX16_ADD:
-            ; load splash screen
-            jsr     Display_FIX16_ADD_PG
 
-            ; initalize test number
-            lda     #0
-            sta     FIX16_ADD_TEST_NUM
-
-            ; set up the fix16 parameters
-            jsr     Init_FIX16_ADD_Terms
-
-            ; Set the expected results ptr
-            lda     #<FIX16_ADD_expected
-            sta     FIX_EXPECTED_RESULT_PTR
-            lda     #>FIX16_ADD_expected
-            sta     FIX_EXPECTED_RESULT_PTR + 1
-
-Test_FIX16_ADD_Loop:            
-            ; perform the add
-            jsr     FIX16_ADD
-
-            ; Check the results
-            ; Presume passed
-            lda     #KEY_GREEN
-            sta     FIX16_ADD_RESULT
-            lda     #'P'
-            sta     FIX16_ADD_RESULT + 1
-
-            ; check each of the 4 bytes of the result
-            ldy     #0
-Test_FIX16_ADD_Result_Loop:
-            lda     (FIX_EXPECTED_RESULT_PTR), y
-            cmp     (FIX16_RESULT_PTR), y
-            beq     Test_FIX16_ADD_Match
-
-            ; FAIL!!!!!
-            lda     #KEY_RED
-            sta     FIX16_ADD_RESULT
-            lda     #'F'
-            sta     FIX16_ADD_RESULT + 1
-            
-            ; EXIT no need to check more
-            jmp     Test_FIX16_ADD_Display_Result
-
-Test_FIX16_ADD_Match:
-            ; increment to check the next byte of the result
-            iny
-            cpy     #4
-            bne     Test_FIX16_ADD_Result_Loop
-
-; Display the result of this test
-Test_FIX16_ADD_Display_Result:
-            ; copy the parameters to local terms for display
-            jsr     CopyFix16Terms
-            jsr     Test_FIX16_ADD_Display_Terms
-
-            ; go to the next test case
-            inc     FIX16_ADD_TEST_NUM
-            lda     FIX16_ADD_TEST_NUM
-            cmp     #NUM_FIX16_ADD_TESTS
-            ; if we are done the exit
-            beq     Test_FIX16_ADD_Done
-
-            ; Increment the Parameter pointers by 4 (size of FIX16)
-            clc
-            lda     FIX16_A_PTR
-            adc     #4
+            lda     #<FIX16_ADD_term_a
             sta     FIX16_A_PTR
-            lda     FIX16_A_PTR + 1
-            adc     #0
+            lda     #>FIX16_ADD_term_a
             sta     FIX16_A_PTR + 1
 
-            clc
-            lda     FIX16_B_PTR
-            adc     #4
+            lda     #<FIX16_ADD_term_b
             sta     FIX16_B_PTR
-            lda     FIX16_B_PTR + 1
-            adc     #0
+            lda     #>FIX16_ADD_term_b
             sta     FIX16_B_PTR + 1
-
-            clc
-            lda     FIX_EXPECTED_RESULT_PTR
-            adc     #4
-            sta     FIX_EXPECTED_RESULT_PTR
-            lda     FIX_EXPECTED_RESULT_PTR + 1
-            adc     #0
-            sta     FIX_EXPECTED_RESULT_PTR + 1
 
             lda     #<FIX16_C
             sta     FIX16_RESULT_PTR
             lda     #>FIX16_C
             sta     FIX16_RESULT_PTR + 1
 
-            jmp     Test_FIX16_ADD_Loop
+            lda     #<FIX16_ADD_expected
+            sta     FIX_EXPECTED_RESULT_PTR
+            lda     #>FIX16_ADD_expected
+            sta     FIX_EXPECTED_RESULT_PTR + 1
 
-Test_FIX16_ADD_Done:
-            rts
+            lda     #<FIX16_ADD
+            sta     Test_Fix16_Routine
+            lda     #>FIX16_ADD
+            sta     Test_Fix16_Routine + 1
+            
+            lda     #'A'
+            sta     Test_Fix16_Name
+            lda     #'D'
+            sta     Test_Fix16_Name + 1
+            sta     Test_Fix16_Name + 2
+            
+            lda     #NUM_FIX16_ADD_TESTS
+            sta     FIX16_NUM_TESTS
+            jmp     Test_FIX16
+                       
 
-Display_FIX16_ADD_PG:
-            lda     #<Test_FIX16_ADD_PG
-            sta     TXPTR
-            lda     #>Test_FIX16_ADD_PG
-            sta     TXPTR + 1
-            jsr     DisplayPage
-            rts
-
-Test_FIX16_ADD_Display_Terms:
-            lda     #<Test_FIX16_ADD_TERM_PG
-            sta     TXPTR
-            lda     #>Test_FIX16_ADD_TERM_PG
-            sta     TXPTR + 1
-            jsr     DisplayPage
-            rts
-
-FIX16_ADD_TEST_NUM:
-            .byte   0
- 
 ;============================================================================
 ;
 ;FIX16_ADD Test Vectors (10 cases, Q16.16 little-endian 32-bit values)
@@ -159,52 +80,3 @@ FIX16_ADD_expected:
             .word   $0000, $fff5        ; [8] -11.0000 ($FFF50000)
             .word   $8000, $0003        ; [9] +3.5000  ($00038000)
 
-Test_FIX16_ADD_PG:
-            .byte   BRD_C, COLOR_GREEN
-            .byte   SCR_C, COLOR_BLUE
-            .byte   CLS
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "FIX16 ADD TEST", KEY_REVERSE_OFF, 0
-            .byte   NEXTROW
-            .byte   NEXTROW
-            .byte   STRING, KEY_YELLOW, "FIX A",0
-            .byte   TAB, 7
-            .byte   STRING, "FIX B",0
-            .byte   TAB, 15
-            .byte   STRING, "RESULT",0
-            .byte   ENDPAGE
-
-Test_FIX16_ADD_TERM_PG:
-            .byte   NEXTROW
-            .byte   STRING, KEY_WHITE, 0
-            .byte   FIX16
-            .word   FIX16_A
-            .byte   TAB, 7
-            .byte   FIX16
-            .word   FIX16_B
-            .byte   TAB, 15
-            .byte   FIX16
-            .word   FIX16_C
-            .byte   TAB, 25
-            .byte   STRING
-
-FIX16_ADD_RESULT:
-            .byte   KEY_WHITE, "P", KEY_WHITE, 0
-
-            .byte   ENDPAGE
-
-Init_FIX16_ADD_Terms:
-            lda     #<FIX16_ADD_term_a
-            sta     FIX16_A_PTR
-            lda     #>FIX16_ADD_term_a
-            sta     FIX16_A_PTR + 1
-
-            lda     #<FIX16_ADD_term_b
-            sta     FIX16_B_PTR
-            lda     #>FIX16_ADD_term_b
-            sta     FIX16_B_PTR + 1
-
-            lda     #<FIX16_C
-            sta     FIX16_RESULT_PTR
-            lda     #>FIX16_C
-            sta     FIX16_RESULT_PTR + 1
-            rts
