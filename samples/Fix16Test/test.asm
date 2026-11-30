@@ -9,6 +9,6 @@
     .inc "Fix16MulTest.asm"
     .inc "Fix16DivTest.asm"
     .inc "Mat4MulTest.asm"
-    ; .inc "Vec3Mat4Test.asm"
+    .inc "Vec3Mat4Test.asm"
     .inc "Print.asm"
     

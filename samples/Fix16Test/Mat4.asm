@@ -208,122 +208,76 @@ VEC3_MAT4_MUL:
             sta     VEC3_ROW_PTR + 1
 
             ; Compute 4 dot products: row 0 -> X', row 1 -> Y', row 2 -> Z', row 3 -> W'
-            ldx     #0
+            lda     #0
+            sta     VEC3_ROW_IDX
+
 @RowLoop:
-            pha
-            lda     #COLOR_WHITE
-            sta     BORDER
-            pla
-
-            stx     VEC3_ROW_IDX
-
-            ; acc = M[row, 0] * X
-            lda     VEC3_ROW_PTR
-            sta     FIX16_A_PTR
-            lda     VEC3_ROW_PTR + 1
-            sta     FIX16_A_PTR + 1
-
-            lda     VEC3_IN_PTR
-            sta     FIX16_B_PTR
-            lda     VEC3_IN_PTR + 1
-            sta     FIX16_B_PTR + 1
-
+            ; acc = M[row, 0] * X (input offset = 0)
+            lda     #0
+            sta     VEC3_IN_OFFSET
             lda     #<VEC3_ACC
-            sta     FIX16_RESULT_PTR
+            sta     VEC3_TERM_DST_LO
             lda     #>VEC3_ACC
-            sta     FIX16_RESULT_PTR + 1
-            jsr     FIX16_MUL
+            sta     VEC3_TERM_DST_HI
+            jsr     @MulRowElemByInElem
 
-            ; term = M[row, 1] * Y ; acc += term
+            ; term = M[row, 1] * Y (input offset = 4) ; acc += term
             jsr     @AdvanceRowBy4
-            lda     VEC3_ROW_PTR
-            sta     FIX16_A_PTR
-            lda     VEC3_ROW_PTR + 1
-            sta     FIX16_A_PTR + 1
-
-            clc
-            lda     VEC3_IN_PTR
-            adc     #4
-            sta     FIX16_B_PTR
-            lda     VEC3_IN_PTR + 1
-            adc     #0
-            sta     FIX16_B_PTR + 1
-
+            lda     #4
+            sta     VEC3_IN_OFFSET
             lda     #<VEC3_TERM
-            sta     FIX16_RESULT_PTR
+            sta     VEC3_TERM_DST_LO
             lda     #>VEC3_TERM
-            sta     FIX16_RESULT_PTR + 1
-            jsr     FIX16_MUL
-
+            sta     VEC3_TERM_DST_HI
+            jsr     @MulRowElemByInElem
             jsr     @AddTermToAcc
 
-            ; term = M[row, 2] * Z ; acc += term
+            ; term = M[row, 2] * Z (input offset = 8) ; acc += term
             jsr     @AdvanceRowBy4
-            lda     VEC3_ROW_PTR
-            sta     FIX16_A_PTR
-            lda     VEC3_ROW_PTR + 1
-            sta     FIX16_A_PTR + 1
-
-            clc
-            lda     VEC3_IN_PTR
-            adc     #8
-            sta     FIX16_B_PTR
-            lda     VEC3_IN_PTR + 1
-            adc     #0
-            sta     FIX16_B_PTR + 1
-
+            lda     #8
+            sta     VEC3_IN_OFFSET
             lda     #<VEC3_TERM
-            sta     FIX16_RESULT_PTR
+            sta     VEC3_TERM_DST_LO
             lda     #>VEC3_TERM
-            sta     FIX16_RESULT_PTR + 1
-            jsr     FIX16_MUL
-
+            sta     VEC3_TERM_DST_HI
+            jsr     @MulRowElemByInElem
             jsr     @AddTermToAcc
 
             ; W = 1.0 -> acc += M[row, 3]
             jsr     @AdvanceRowBy4
-            lda     #<VEC3_ACC
-            sta     FIX16_A_PTR
-            lda     #>VEC3_ACC
-            sta     FIX16_A_PTR + 1
-
-            lda     VEC3_ROW_PTR
-            sta     FIX16_B_PTR
-            lda     VEC3_ROW_PTR + 1
-            sta     FIX16_B_PTR + 1
-
-            lda     #<VEC3_ACC
-            sta     FIX16_RESULT_PTR
-            lda     #>VEC3_ACC
-            sta     FIX16_RESULT_PTR + 1
-            jsr     FIX16_ADD
+            jsr     @AddRowElemToAcc
 
             ; Advance row pointer to start of next row (+4 bytes)
             jsr     @AdvanceRowBy4
 
             ; Store dot product into VEC3_OUT_BUF (rows 0..2) or VEC3_W (row 3)
-            ldx     VEC3_ROW_IDX
-            cpx     #3
+            lda     VEC3_ROW_IDX
+            cmp     #3
             beq     @StoreW
 
             jsr     @StoreAccToOutElem
-            inx
-            jmp     @RowLoop
+            inc     VEC3_ROW_IDX
+            lda     VEC3_ROW_IDX
+            cmp     #4
+            bne     @RowLoop
+            beq     @CheckPersp
 
 @StoreW:
-            ldy     #0
-            pha
-            lda     #COLOR_BLUE
-            sta     BORDER
-            pla
+            lda     #<VEC3_ACC
+            sta     VEC3_SRC_PTR
+            lda     #>VEC3_ACC
+            sta     VEC3_SRC_PTR + 1
 
-@CopyW:
-            lda     VEC3_ACC, y
-            sta     VEC3_W, y
-            iny
-            cpy     #4
-            bne     @CopyW
+            lda     #<VEC3_W
+            sta     VEC3_DST_PTR
+            lda     #>VEC3_W
+            sta     VEC3_DST_PTR + 1
 
+            lda     #4
+            sta     VEC3_COPY_LEN
+            jsr     @CopyBytes
+
+@CheckPersp:
             ;----------------------------------------------------------------
             ; Check W' for perspective divide:
             ; Skip divide if W' == 0 ($00000000) or W' == 1.0 ($00010000)
@@ -357,9 +311,9 @@ VEC3_MAT4_MUL:
             sta     FIX16_RESULT_PTR + 1
 
             ; Divide X', Y', Z' by W'
-            ldx     #0
+            lda     #0
+            sta     VEC3_ELEM_IDX
 @DivLoop:
-            stx     VEC3_ROW_IDX
             jsr     @LoadOutElemToDivNum
 
             lda     #<VEC3_DIV_NUM
@@ -368,38 +322,78 @@ VEC3_MAT4_MUL:
             sta     FIX16_A_PTR + 1
 
             jsr     FIX16_DIV
-
-            ldx     VEC3_ROW_IDX
             jsr     @StoreQuotToOutElem
 
-            inx
-            cpx     #3
+            inc     VEC3_ELEM_IDX
+            lda     VEC3_ELEM_IDX
+            cmp     #3
             bne     @DivLoop
 
 @CopyFinalOut:
-            ; Copy 12-byte (X, Y, Z) result to (VEC3_OUT_PTR)
-            ldy     #0
-@CopyOutLoop:
-            lda     VEC3_OUT_BUF, y
-            sta     (VEC3_OUT_PTR), y
-            iny
-            cpy     #12
-            bne     @CopyOutLoop
+            lda     #<VEC3_OUT_BUF
+            sta     VEC3_SRC_PTR
+            lda     #>VEC3_OUT_BUF
+            sta     VEC3_SRC_PTR + 1
+
+            lda     VEC3_OUT_PTR
+            sta     VEC3_DST_PTR
+            lda     VEC3_OUT_PTR + 1
+            sta     VEC3_DST_PTR + 1
+
+            lda     #12
+            sta     VEC3_COPY_LEN
+            jsr     @CopyBytes
             rts
 
 ;----------------------------------------------------------------------------
-; Helpers
+; Memory-Parameterized Helpers
 ;----------------------------------------------------------------------------
-@AdvanceRowBy4:
-            clc
+
+; Multiplies M[row, col] at (VEC3_ROW_PTR) by input element at
+; (VEC3_IN_PTR + VEC3_IN_OFFSET), storing result at (VEC3_TERM_DST_LO/HI).
+@MulRowElemByInElem:
             lda     VEC3_ROW_PTR
-            adc     #4
-            sta     VEC3_ROW_PTR
-            bcc     @AdvanceRowBy4_Exit
-            inc     VEC3_ROW_PTR + 1
-@AdvanceRowBy4_Exit
+            sta     FIX16_A_PTR
+            lda     VEC3_ROW_PTR + 1
+            sta     FIX16_A_PTR + 1
+
+            clc
+            lda     VEC3_IN_PTR
+            adc     VEC3_IN_OFFSET
+            sta     FIX16_B_PTR
+            lda     VEC3_IN_PTR + 1
+            adc     #0
+            sta     FIX16_B_PTR + 1
+
+            lda     VEC3_TERM_DST_LO
+            sta     FIX16_RESULT_PTR
+            lda     VEC3_TERM_DST_HI
+            sta     FIX16_RESULT_PTR + 1
+
+            jsr     FIX16_MUL
             rts
 
+; Adds (VEC3_ROW_PTR) directly into VEC3_ACC
+@AddRowElemToAcc:
+            lda     #<VEC3_ACC
+            sta     FIX16_A_PTR
+            lda     #>VEC3_ACC
+            sta     FIX16_A_PTR + 1
+
+            lda     VEC3_ROW_PTR
+            sta     FIX16_B_PTR
+            lda     VEC3_ROW_PTR + 1
+            sta     FIX16_B_PTR + 1
+
+            lda     #<VEC3_ACC
+            sta     FIX16_RESULT_PTR
+            lda     #>VEC3_ACC
+            sta     FIX16_RESULT_PTR + 1
+
+            jsr     FIX16_ADD
+            rts
+
+; Adds VEC3_TERM into VEC3_ACC
 @AddTermToAcc:
             lda     #<VEC3_ACC
             sta     FIX16_A_PTR
@@ -415,59 +409,114 @@ VEC3_MAT4_MUL:
             sta     FIX16_RESULT_PTR
             lda     #>VEC3_ACC
             sta     FIX16_RESULT_PTR + 1
+
             jsr     FIX16_ADD
             rts
 
+; Advances VEC3_ROW_PTR by 4 bytes
+@AdvanceRowBy4:
+            clc
+            lda     VEC3_ROW_PTR
+            adc     #4
+            sta     VEC3_ROW_PTR
+            bcc     @AdvanceRowBy4_Exit
+            inc     VEC3_ROW_PTR + 1
+@AdvanceRowBy4_Exit:
+            rts
+
+; Copies VEC3_ACC (4 bytes) to VEC3_OUT_BUF[VEC3_ROW_IDX * 4]
 @StoreAccToOutElem:
-            ; Offset in VEC3_OUT_BUF is X * 4 (X in 0..2)
-            txa
+            lda     #<VEC3_ACC
+            sta     VEC3_SRC_PTR
+            lda     #>VEC3_ACC
+            sta     VEC3_SRC_PTR + 1
+
+            lda     VEC3_ROW_IDX
             asl
             asl
-            tay
-            ldx     #0
-@VEC3_OUT_BUF_LOOP:
-            lda     VEC3_ACC, x
-            sta     VEC3_OUT_BUF, y
-            iny
-            inx
-            cpx     #4
-            bne     @VEC3_OUT_BUF_LOOP
+            clc
+            adc     #<VEC3_OUT_BUF
+            sta     VEC3_DST_PTR
+            lda     #0
+            adc     #>VEC3_OUT_BUF
+            sta     VEC3_DST_PTR + 1
+
+            lda     #4
+            sta     VEC3_COPY_LEN
+            jsr     @CopyBytes
             rts
 
+; Copies VEC3_OUT_BUF[VEC3_ELEM_IDX * 4] (4 bytes) to VEC3_DIV_NUM
 @LoadOutElemToDivNum:
-            txa
+            lda     VEC3_ELEM_IDX
             asl
             asl
-            tay
-            ldx     #0
-@VEC3_DIV_NUM_LOOP:
-            lda     VEC3_OUT_BUF, y
-            sta     VEC3_DIV_NUM, x
-            iny
-            inx
-            cpx     #4
-            bne     @VEC3_DIV_NUM_LOOP
+            clc
+            adc     #<VEC3_OUT_BUF
+            sta     VEC3_SRC_PTR
+            lda     #0
+            adc     #>VEC3_OUT_BUF
+            sta     VEC3_SRC_PTR + 1
+
+            lda     #<VEC3_DIV_NUM
+            sta     VEC3_DST_PTR
+            lda     #>VEC3_DIV_NUM
+            sta     VEC3_DST_PTR + 1
+
+            lda     #4
+            sta     VEC3_COPY_LEN
+            jsr     @CopyBytes
             rts
 
+; Copies VEC3_DIV_QUOT (4 bytes) to VEC3_OUT_BUF[VEC3_ELEM_IDX * 4]
 @StoreQuotToOutElem:
-            txa
+            lda     #<VEC3_DIV_QUOT
+            sta     VEC3_SRC_PTR
+            lda     #>VEC3_DIV_QUOT
+            sta     VEC3_SRC_PTR + 1
+
+            lda     VEC3_ELEM_IDX
             asl
             asl
-            tay
-            ldx     #0
-@VEC3_OUT_BUF_LOOP2:
-            lda     VEC3_DIV_QUOT, x
-            sta     VEC3_OUT_BUF, y
+            clc
+            adc     #<VEC3_OUT_BUF
+            sta     VEC3_DST_PTR
+            lda     #0
+            adc     #>VEC3_OUT_BUF
+            sta     VEC3_DST_PTR + 1
+
+            lda     #4
+            sta     VEC3_COPY_LEN
+            jsr     @CopyBytes
+            rts
+
+; Copies VEC3_COPY_LEN bytes from (VEC3_SRC_PTR) to (VEC3_DST_PTR)
+@CopyBytes:
+            ldy     #0
+@CopyBytes_Loop:
+            cpy     VEC3_COPY_LEN
+            beq     @CopyBytes_Exit
+            lda     (VEC3_SRC_PTR), y
+            sta     (VEC3_DST_PTR), y
             iny
-            inx
-            cpx     #4
-            bne     @VEC3_OUT_BUF_LOOP2
+            jmp     @CopyBytes_Loop
+@CopyBytes_Exit:
             rts
 
 ;----------------------------------------------------------------------------
-; Working Storage (ensure VEC3_ROW_PTR is in Zero Page if used with (zp),y)
+; Working Storage (ensure VEC3_ROW_PTR, VEC3_SRC_PTR, VEC3_DST_PTR are in ZP)
 ;----------------------------------------------------------------------------
 VEC3_ROW_IDX:
+            .byte   0
+VEC3_ELEM_IDX:
+            .byte   0
+VEC3_IN_OFFSET:
+            .byte   0
+VEC3_COPY_LEN:
+            .byte   0
+VEC3_TERM_DST_LO:
+            .byte   0
+VEC3_TERM_DST_HI:
             .byte   0
 VEC3_ACC:
             .word   $0000, $0000

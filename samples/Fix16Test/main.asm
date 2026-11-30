@@ -38,14 +38,17 @@
             VEC3_ROW_PTR        = MAT_PRODUCT + 4
             VEC3_IN_PTR         = VEC3_ROW_PTR + 2
             VEC3_OUT_PTR        = VEC3_IN_PTR + 2
+            VEC3_EXP_PTR        = VEC3_OUT_PTR + 2  
+            VEC3_SRC_PTR        = VEC3_EXP_PTR + 2
+            VEC3_DST_PTR        = VEC3_SRC_PTR + 2
+            
 
             ; This will overwrite FIX16_WORK_A FIX16_WORK_A, B and RESULT 
             ; essentially just renamed for division
             DIV_REM             = FIX16_WORK_A 
             DIV_QUOT            = DIV_REM + 5
 
-            VEC3_EXP_PTR         = VEC3_OUT_PTR + 10
-            END_PG_ZERO          = VEC3_EXP_PTR + 2
+            END_PG_ZERO          = VEC3_DST_PTR + 2
             
 
             GETIN   = $f13e
@@ -58,8 +61,8 @@
             
             .basic_hdr
 
-;            lda     #$36
-;            sta     1
+            lda     #$36
+            sta     1
 Loop:
             jsr     Test_FIX16_ADD
             jsr     GetKey
@@ -71,11 +74,10 @@ Loop:
             jsr     GetKey
             jsr     Test_MAT4_MUL
             jsr     GetKey
-            ;jsr     Test_VEC3_MAT4_MUL
-            ;jsr     GetKey
+            jsr     Test_VEC3_MAT4_MUL
+            jsr     GetKey
 
             jmp Loop
-            ; rts
 
 GetKey:
             jsr     GETIN
