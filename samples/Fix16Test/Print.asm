@@ -712,6 +712,7 @@ TRIM_FIX_STRING_Terminate:
             CLS     = 16
             STRING_VAR = 17
             INT16_HEX_I = 18
+            FIX16PTR   = 19
 
             ENDPAGE = $ff
 
@@ -827,7 +828,7 @@ DisplayPage_Check_Int16:
 
 DisplayPage_Check_Int16_Hex_I:
             cmp     #INT16_HEX_I
-            bne     DisplayPage_Check_Fix16
+            bne     DisplayPage_Check_Fix16_Ptr
 
 ; Print Int16 hex io
             jsr     DisplayPage_GetWord
@@ -839,12 +840,29 @@ DisplayPage_Check_Int16_Hex_I:
 
             jmp     DisplayPage_CmdLoop
 
+DisplayPage_Check_Fix16_Ptr:
+            cmp     #FIX16PTR
+            bne     DisplayPage_Check_Fix16
+            jsr     DisplayPage_GetPtr
+            lda     DisplayPage_Ptr
+            sta     FIXPTR
+            lda     DisplayPage_Ptr + 1            
+            sta     FIXPTR + 1
+            lda     (FIXPTR),y
+            sta     DisplayPage_Ptr
+            iny
+            lda     (FIXPTR),y
+            sta     DisplayPage_Ptr + 1
+            jmp     Fix16_Core
+
+
 DisplayPage_Check_Fix16:
             cmp     #FIX16
-            bne     DisplayPage_Check_Int8_I
+            bne     DisplayPage_Check_Int8_I            
 
 ; Print Fix16
             jsr     DisplayPage_GetPtr
+Fix16_Core            
             lda     DisplayPage_Ptr
             sta     FIXPTR
             lda     DisplayPage_Ptr + 1

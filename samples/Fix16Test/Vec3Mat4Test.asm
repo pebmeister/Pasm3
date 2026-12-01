@@ -26,15 +26,13 @@ Test_VEC3_MAT4_MUL:
             lda     #>VEC3_MAT4_vecs_exp
             sta     VEC3_EXP_PTR + 1
 
-Test_VEC3_MAT4_Loop:
+@Test_VEC3_MAT4_Loop:
             lda     #<VEC3_TEST_OUT
             sta     VEC3_OUT_PTR
             lda     #>VEC3_TEST_OUT
             sta     VEC3_OUT_PTR + 1
 
-
             jsr     VEC3_MAT4_MUL
-
 
             ; Presume pass
             lda     #KEY_GREEN
@@ -44,57 +42,57 @@ Test_VEC3_MAT4_Loop:
 
             ; Compare all 12 bytes (3 Q16.16 components x 4 bytes)
             ldy     #0
-Test_VEC3_MAT4_Cmp:
+@Test_VEC3_MAT4_Cmp:
             lda     (VEC3_EXP_PTR), y
             cmp     (VEC3_OUT_PTR), y
-            beq     Test_VEC3_MAT4_Match
+            beq     @Test_VEC3_MAT4_Match
 
             lda     #KEY_RED
             sta     VEC3_MAT4_RESULT
             lda     #'F'
             sta     VEC3_MAT4_RESULT + 1
-            jmp     Test_VEC3_MAT4_Show
+            jmp     @Test_VEC3_MAT4_Show
 
-Test_VEC3_MAT4_Match:
+@Test_VEC3_MAT4_Match:
             iny
             cpy     #12
-            bne     Test_VEC3_MAT4_Cmp
+            bne     @Test_VEC3_MAT4_Cmp
 
-Test_VEC3_MAT4_Show:
+@Test_VEC3_MAT4_Show:
             jsr     Display_VEC3_MAT4_Case
 
             inc     VEC3_MAT4_TEST_NUM
             lda     VEC3_MAT4_TEST_NUM
             cmp     #NUM_VEC3_MAT4_TESTS
-            beq     Test_VEC3_MAT4_Done
+            beq     @Test_VEC3_MAT4_Done
 
             ; Advance MAT4_A_PTR by 64 bytes
             clc
             lda     MAT4_A_PTR
             adc     #64
             sta     MAT4_A_PTR
-            bcc     +
+            bcc     @Advance_VEC3_IN_PTR
             inc     MAT4_A_PTR + 1
-+
+@Advance_VEC3_IN_PTR:
             ; Advance VEC3_IN_PTR by 12 bytes
             clc
             lda     VEC3_IN_PTR
             adc     #12
             sta     VEC3_IN_PTR
-            bcc     +
+            bcc     @Advance_VEC3_EXP_PTR
             inc     VEC3_IN_PTR + 1
-+
+@Advance_VEC3_EXP_PTR:
             ; Advance VEC3_EXP_PTR by 12 bytes
             clc
             lda     VEC3_EXP_PTR
             adc     #12
             sta     VEC3_EXP_PTR
-            bcc     +
-            inc     VEC3_EXP_PTR + 1
-+
-            jmp     Test_VEC3_MAT4_Loop
+            bcc     @Test_VEC3_MAT4_Loop_End
+            inc     VEC3_EXP_PTR + 1            
+@Test_VEC3_MAT4_Loop_End:
+            jmp     @Test_VEC3_MAT4_Loop
 
-Test_VEC3_MAT4_Done:
+@Test_VEC3_MAT4_Done:
             rts
 
 Display_VEC3_MAT4_PG:

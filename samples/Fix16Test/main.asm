@@ -27,9 +27,10 @@
             MAT_APTR            = MAT_BCOL + 2            
             MAT_BPTR            = MAT_APTR + 2
             MAT_CPTR            = MAT_BPTR + 2
+            MAT4_EXP_PTR        = MAT_CPTR + 2
 
             ; these can be moved out of page zero if needed
-            MAT_ROW             = MAT_CPTR + 2
+            MAT_ROW             = MAT_CPTR + MAT4_EXP_PTR
             MAT_COL             = MAT_ROW + 1
             MAT_K               = MAT_COL + 1
             MAT_ACCUM           = MAT_K + 1 
