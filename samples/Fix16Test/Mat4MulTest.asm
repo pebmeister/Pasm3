@@ -1,7 +1,6 @@
 ;============================================================================
 ; MAT4_MUL TEST
 ;============================================================================
-
 Test_MAT4_MUL:
             jsr     Display_MAT4_MUL_PG
             
@@ -112,7 +111,6 @@ Test_MAT4_MUL:
 @Exit            
             rts
 
-
 Display_MAT4_MUL_PG:
             lda     #<Test_MAT4_MUL_PG
             sta     TXPTR
@@ -123,13 +121,18 @@ Display_MAT4_MUL_PG:
 
 Display_MAT4_MUL_Case:                
             .macro   SV
-            jsr     AdvanceTMP
+            clc
+            lda     TMP
+            adc     #4
+            sta     TMP
+            bcc     @sv_tmp
+            inc     TMP + 1
+@sv_tmp
             lda     TMP
             sta     \1
             lda     TMP + 1
             sta     \1 + 1
             .endm 
-
 
  ; MAT_A
             lda     MAT4_A_PTR
@@ -140,22 +143,18 @@ Display_MAT4_MUL_Case:
             lda     TMP
             sta     A00
             lda     TMP + 1
-            sta     A00 + 1
-            
+            sta     A00 + 1            
             SV A01
             SV A02
-            SV A03
-            
+            SV A03            
             SV A10
             SV A11
             SV A12
             SV A13
-            
             SV A20
             SV A21
             SV A22
             SV A23
-            
             SV A30
             SV A31
             SV A32
@@ -166,26 +165,22 @@ Display_MAT4_MUL_Case:
             sta     TMP
             lda     MAT4_B_PTR + 1
             sta     TMP + 1
-  
+ 
             lda     TMP
             sta     B00
             lda     TMP + 1
-            sta     B00 + 1
-            
+            sta     B00 + 1           
             SV B01
             SV B02
             SV B03
-            
             SV B10
             SV B11
             SV B12
             SV B13
-            
             SV B20
             SV B21
             SV B22
             SV B23
-            
             SV B30
             SV B31
             SV B32
@@ -200,28 +195,23 @@ Display_MAT4_MUL_Case:
             lda     TMP
             sta     C00
             lda     TMP + 1
-            sta     C00 + 1
-            
+            sta     C00 + 1            
             SV C01
             SV C02
-            SV C03
-            
+            SV C03            
             SV C10
             SV C11
             SV C12
-            SV C13
-            
+            SV C13            
             SV C20
             SV C21
             SV C22
-            SV C23
-            
+            SV C23            
             SV C30
             SV C31
             SV C32
             SV C33
-           
-
+            
  ; MAT_EXP
             lda     MAT4_EXP_PTR
             sta     TMP
@@ -231,22 +221,18 @@ Display_MAT4_MUL_Case:
             lda     TMP
             sta     E00
             lda     TMP + 1
-            sta     E00 + 1
-            
+            sta     E00 + 1            
             SV E01
             SV E02
             SV E03
-            
             SV E10
             SV E11
             SV E12
-            SV E13
-            
+            SV E13            
             SV E20
             SV E21
             SV E22
-            SV E23
-            
+            SV E23            
             SV E30
             SV E31
             SV E32
@@ -797,14 +783,3 @@ MAT4_TEST_RESULT:
             .word   $0000,$0000
             .word   $0000,$0000
             .word   $0000,$0000
-
-
-AdvanceTMP
-            clc
-            lda     TMP
-            adc     #4
-            sta     TMP
-            bcc     @Exit
-            inc     TMP + 1
-@Exit
-            rts
