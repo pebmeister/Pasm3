@@ -121,22 +121,137 @@ Display_MAT4_MUL_PG:
             jsr     DisplayPage
             rts
 
-Display_MAT4_MUL_Case:    
-                          
-                          
-            ldy     #0
-            lda     (MAT4_EXP_PTR),y
-            sta     M00
-            iny     
-            lda     (MAT4_EXP_PTR),y
-            sta     M00 + 1
-            iny
-            lda     (MAT4_EXP_PTR),y
-            sta     M01
-            iny     
-            lda     (MAT4_EXP_PTR),y
-            sta     M01 + 1
+Display_MAT4_MUL_Case:                
+            .macro   SV
+            jsr     AdvanceTMP
+            lda     TMP
+            sta     \1
+            lda     TMP + 1
+            sta     \1 + 1
+            .endm 
 
+
+ ; MAT_A
+            lda     MAT4_A_PTR
+            sta     TMP
+            lda     MAT4_A_PTR + 1
+            sta     TMP + 1
+ 
+            lda     TMP
+            sta     A00
+            lda     TMP + 1
+            sta     A00 + 1
+            
+            SV A01
+            SV A02
+            SV A03
+            
+            SV A10
+            SV A11
+            SV A12
+            SV A13
+            
+            SV A20
+            SV A21
+            SV A22
+            SV A23
+            
+            SV A30
+            SV A31
+            SV A32
+            SV A33
+            
+ ; MAT_B
+            lda     MAT4_B_PTR
+            sta     TMP
+            lda     MAT4_B_PTR + 1
+            sta     TMP + 1
+  
+            lda     TMP
+            sta     B00
+            lda     TMP + 1
+            sta     B00 + 1
+            
+            SV B01
+            SV B02
+            SV B03
+            
+            SV B10
+            SV B11
+            SV B12
+            SV B13
+            
+            SV B20
+            SV B21
+            SV B22
+            SV B23
+            
+            SV B30
+            SV B31
+            SV B32
+            SV B33
+            
+ ; MAT_C
+            lda     MAT4_C_PTR
+            sta     TMP
+            lda     MAT4_C_PTR + 1
+            sta     TMP + 1
+  
+            lda     TMP
+            sta     C00
+            lda     TMP + 1
+            sta     C00 + 1
+            
+            SV C01
+            SV C02
+            SV C03
+            
+            SV C10
+            SV C11
+            SV C12
+            SV C13
+            
+            SV C20
+            SV C21
+            SV C22
+            SV C23
+            
+            SV C30
+            SV C31
+            SV C32
+            SV C33
+           
+
+ ; MAT_EXP
+            lda     MAT4_EXP_PTR
+            sta     TMP
+            lda     MAT4_EXP_PTR + 1
+            sta     TMP + 1
+ 
+            lda     TMP
+            sta     E00
+            lda     TMP + 1
+            sta     E00 + 1
+            
+            SV E01
+            SV E02
+            SV E03
+            
+            SV E10
+            SV E11
+            SV E12
+            SV E13
+            
+            SV E20
+            SV E21
+            SV E22
+            SV E23
+            
+            SV E30
+            SV E31
+            SV E32
+            SV E33
+            
             lda     #<Test_DISPLAY_MAT_A_PG  ; Test_MAT4_MUL_CASE_PG
             sta     TXPTR
             lda     #>Test_DISPLAY_MAT_A_PG  ; Test_MAT4_MUL_CASE_PG
@@ -399,20 +514,297 @@ Test_DISPLAY_MAT_A_PG:
             .byte   BRD_C, COLOR_GREEN
             .byte   SCR_C, COLOR_BLUE
             .byte   CLS
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MAT4", KEY_REVERSE_OFF, 0
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MAT4 MUL", KEY_REVERSE_OFF, 0
             .byte   NEXTROW
 
-            .byte   INT16_HEX_I
-M00:
-            .word   0
-            .byte   INT16_HEX_I
-M01:
+
+            .byte   FIX16
+A00:
             .word   0
             .byte   SPC
+            .byte   FIX16
+A01:
+            .word   0
             .byte   SPC
-            .byte  FIX16PTR
-            .word  MAT4_EXP_PTR
-            
+            .byte   FIX16
+A02:
+            .word   0
             .byte   SPC
+            .byte   FIX16
+A03:
+            .word   0
+
             .byte   NEXTROW
+            .byte   FIX16
+A10:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+A11:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+A12:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+A13:
+            .word   0
+
+            .byte   NEXTROW            
+            .byte   FIX16
+A20:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+A21:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+A22:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+A23:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   FIX16
+A30:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+A31:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+A32:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+A33:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   NEXTROW
+
+            .byte   FIX16
+B00:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+B01:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+B02:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+B03:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   FIX16
+B10:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+B11:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+B12:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+B13:
+            .word   0
+
+            .byte   NEXTROW            
+            .byte   FIX16
+B20:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+B21:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+B22:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+B23:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   FIX16
+B30:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+B31:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+B32:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+B33:
+            .word   0
+
+
+
+            .byte   NEXTROW
+            .byte   NEXTROW
+
+            .byte   FIX16
+C00:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+C01:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+C02:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+C03:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   FIX16
+C10:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+C11:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+C12:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+C13:
+            .word   0
+
+            .byte   NEXTROW            
+            .byte   FIX16
+C20:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+C21:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+C22:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+C23:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   FIX16
+C30:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+C31:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+C32:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+C33:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   NEXTROW
+
+            .byte   FIX16
+E00:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+E01:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+E02:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+E03:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   FIX16
+E10:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+E11:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+E12:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+E13:
+            .word   0
+
+            .byte   NEXTROW            
+            .byte   FIX16
+E20:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+E21:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+E22:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+E23:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   FIX16
+E30:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+E31:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+E32:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+E33:
+            .word   0
+
             .byte   ENDPAGE
+
+AdvanceTMP
+            clc
+            lda     TMP
+            adc     #4
+            sta     TMP
+            bcc     @Exit
+            inc     TMP + 1
+@Exit
+            rts
