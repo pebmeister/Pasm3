@@ -273,8 +273,16 @@ public:
         auto& entry = it->second;
         if (!var && location != entry.defined) {
             throw std::runtime_error(
-                std::format("Duplicate definition {} at File: {} Line: {} Orginal File: {} Line {}", 
-                    name, src_mgr.GetFileName(location.first), location.second, src_mgr.GetFileName(entry.defined.first), entry.defined.second));
+                std::format(
+                    "Duplicate definition of '{}' at File: {} Line: {}. "
+                    "Originally defined at File: {} Line: {}.",
+                    name,
+                    src_mgr.GetFileName(location.first),
+                    location.second,
+                    src_mgr.GetFileName(entry.defined.first),
+                    entry.defined.second
+                )
+            );        
         }
         
         if (entry.value != val) {
