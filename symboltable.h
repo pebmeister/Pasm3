@@ -257,8 +257,8 @@ public:
      * @param location Source file ID and line number pair where defined.
      * @return true if a new symbol was inserted or value mutated; false if unchanged.
      */
-    bool Define(const std::string& name, uint16_t val, const std::pair<int, int>& location) {
-
+    bool Define(const std::string& name, uint16_t val, const std::pair<int, int>& location, bool var = false) {
+        
         auto it = symbols_.find(name);
         if (it == symbols_.end()) {
             auto entry  = SymbolEntry(val, location);
@@ -271,6 +271,12 @@ public:
         }
 
         auto& entry = it->second;
+        if (!var && location != entry.defined) {
+            throw std::runtime_error(
+                std::format("Duplicate definition {} at File: {} Line: {} Orginal File: {} Line {}", 
+                    name, src_mgr.GetFileName(location.first), location.second, src_mgr.GetFileName(entry.defined.first), entry.defined.second));
+        }
+        
         if (entry.value != val) {
             entry.value = val;
             entry.resolved = false;

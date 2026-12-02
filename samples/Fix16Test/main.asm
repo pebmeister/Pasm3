@@ -1,5 +1,3 @@
-
-            GETIN   = $F13E
             PG_ZERO_START       = 5
 
             STR_PTR             = PG_ZERO_START

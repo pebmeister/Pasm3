@@ -141,10 +141,7 @@ void MultiPassAssembler::ProcessStatement(std::vector<std::unique_ptr<Statement>
                         .address = static_cast<uint16_t>(pc),
                         .statement_id = stmt_key
                     });
-                    anon_idmap[stmt_key] = anonymous_labels.size() - 1;
-                    
-//                    std::cout << std::format("SYM {:10} changed\n", name);
-                    
+                    anon_idmap[stmt_key] = anonymous_labels.size() - 1;                                       
                     changed = true;
                 } else {
                     size_t index = it->second;
@@ -170,9 +167,6 @@ void MultiPassAssembler::ProcessStatement(std::vector<std::unique_ptr<Statement>
                 }
                                 
                 auto waschanged = symbols_.Define(name, pc, { label_stmt->file, label_stmt->line });
-//                if (waschanged) {
-//                    std::cout << std::format("SYM {:10} changed\n", name);
-//                }
                 changed |= waschanged;
                 new_statements.push_back(std::move(stmt));
             }
@@ -216,7 +210,7 @@ void MultiPassAssembler::ProcessStatement(std::vector<std::unique_ptr<Statement>
                 }
 
                 // Unconditionally set/update variable value; do NOT mutate 'changed' flag
-                vars_.Define(name, static_cast<uint16_t>(initial_val), { var_stmt->file, var_stmt->line });
+                vars_.Define(name, static_cast<uint16_t>(initial_val), { var_stmt->file, var_stmt->line }, true);
             }
             new_statements.push_back(std::move(stmt));
             break;
@@ -235,9 +229,9 @@ void MultiPassAssembler::ProcessStatement(std::vector<std::unique_ptr<Statement>
                 if (val_expr.has_value()) {                   
                     // If the name is already defined as a variable (.var), update the variable table
                     if (vars_.Lookup(name, { equ_stmt->file, equ_stmt->line })) {
-                        vars_.Define(name, static_cast<uint16_t>(val_expr.value()), { equ_stmt->file, equ_stmt->line });
+                        vars_.Define(name, static_cast<uint16_t>(val_expr.value()), { equ_stmt->file, equ_stmt->line }, true);
                     } else {
-                        // Otherwise, define it as an immutable symbol constant
+                        // Otherwise, define it as an immutable symbol constant                        
                         changed |= symbols_.Define(name, static_cast<uint16_t>(val_expr.value()), { equ_stmt->file, equ_stmt->line });
                     }
                 }
@@ -1115,7 +1109,7 @@ void MultiPassAssembler::EmitFinalPass(const std::vector<std::unique_ptr<Stateme
                     v = static_cast<uint16_t>(val.value());
                     
                     if (vars_.Lookup(equ_stmt->name, {equ_stmt->file, equ_stmt->line})) {
-                        vars_.Define(equ_stmt->name, v, {equ_stmt->file, equ_stmt->line});
+                        vars_.Define(equ_stmt->name, v, {equ_stmt->file, equ_stmt->line}, true);
                     } else {
                         symbols_.Define(equ_stmt->name, v, {equ_stmt->file, equ_stmt->line});
                     }
@@ -1277,7 +1271,7 @@ void MultiPassAssembler::EmitFinalPass(const std::vector<std::unique_ptr<Stateme
                         }
                     }
 
-                    vars_.Define(name, static_cast<uint16_t>(initial_val), { var_stmt->file, var_stmt->line });
+                    vars_.Define(name, static_cast<uint16_t>(initial_val), { var_stmt->file, var_stmt->line }, true);
                 }
 
                 if (printstate) {

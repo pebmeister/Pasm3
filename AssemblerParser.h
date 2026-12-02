@@ -300,7 +300,7 @@ public:
                 ConsumeToken(); // consume '='
                 auto val_expr = ParseExpression();
                 statements.push_back(std::make_unique<EquStatement>(Tok.file, Tok.line, sym_name, val_expr.move()));
-                definedSyms.Define(sym_name, 1, {0, 0});
+                definedSyms.Define(sym_name, 1, {0, 0}, true);
                 continue;
             }
 
@@ -465,7 +465,7 @@ public:
                     });
                     macros_[lower_key] = std::move(def);
 
-                    definedSyms.Define(lower_key, 1, {name_tok.file, name_tok.line});
+                    definedSyms.Define(lower_key, 1, {name_tok.file, name_tok.line}, true);
                     continue;
                 }
 
@@ -752,7 +752,7 @@ public:
                             }
 
                             pairs.emplace_back(sym_name, std::move(expr_node));
-                            definedSyms.Define(sym_name, 1, {Tok.file, Tok.line});
+                            definedSyms.Define(sym_name, 1, {Tok.file, Tok.line}, true);
                         } else {
                             throw std::runtime_error(
                                 std::format("Expected variable identifier in .var directive at line {}", dir_tok.line));
