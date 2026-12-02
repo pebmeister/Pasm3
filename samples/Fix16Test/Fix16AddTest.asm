@@ -1,3 +1,5 @@
+; Written by Paul Baxter
+
 Test_FIX16_ADD:
 
             lda     #<FIX16_ADD_term_a
