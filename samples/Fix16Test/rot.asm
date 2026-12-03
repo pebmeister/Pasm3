@@ -1,4 +1,55 @@
 ;********************************************
+;* GET_SINE                                 *
+;* Lookup 16.16 Sine value from table       *
+;* \1 Angle (8-bit index 0-255)             *
+;* \2 Destination (32-bit variable)         *
+;* Destroys A, Y, FIXPTR, TEMP16            *
+;********************************************
+            .macro  GET_SINE
+            lda     \1
+            jsr     LookupSineTable
+            ldy     #0
+            lda     (FIXPTR),y
+            sta     \2
+            iny
+            lda     (FIXPTR),y
+            sta     \2+1
+            iny
+            lda     (FIXPTR),y
+            sta     \2+2
+            iny
+            lda     (FIXPTR),y
+            sta     \2+3
+            .endm
+
+;********************************************
+;* GET_COSINE                               *
+;* Lookup 16.16 Cosine value from table     *
+;* (\+64 phase shift for 90° cosine offset) *
+;* \1 Angle (8-bit index 0-255)             *
+;* \2 Destination (32-bit variable)         *
+;* Destroys A, Y, FIXPTR, TEMP16            *
+;********************************************
+            .macro  GET_COSINE
+            lda     \1
+            clc
+            adc     #64
+            jsr     LookupSineTable
+            ldy     #0
+            lda     (FIXPTR),y
+            sta     \2
+            iny
+            lda     (FIXPTR),y
+            sta     \2+1
+            iny
+            lda     (FIXPTR),y
+            sta     \2+2
+            iny
+            lda     (FIXPTR),y
+            sta     \2+3
+            .endm
+            
+;********************************************
 ; ROTATION_X
 ; Build 4x4 X rotation matrix in ROT_X_MATRIX.
 ; ROT_X_ANGLE (0..255)
@@ -147,3 +198,15 @@ NEG_ROT_SINE
             sbc     ROT_SINE+3
             sta     ROT_NEG_SINE+3
             rts
+           
+ROT_X_ANGLE .byte   1
+ROT_Y_ANGLE .byte   1
+ROT_Z_ANGLE .byte   1
+
+ROT_SINE    .word   0, 0
+ROT_NEG_SINE .word  0, 0
+ROT_COSINE  .word   0, 0
+
+ROT_X_MATRIX .ds    64
+ROT_Y_MATRIX .ds    64
+ROT_Z_MATRIX .ds    64
