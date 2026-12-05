@@ -10,7 +10,6 @@ Test_VEC3_MAT4_MUL:
             lda     #0
             sta     VEC3_MAT4_TEST_NUM
 
-
             lda     #<VEC3_MAT4_mats
             sta     MAT4_A_PTR
             lda     #>VEC3_MAT4_mats
@@ -104,11 +103,72 @@ Display_VEC3_MAT4_PG:
             rts
 
 Display_VEC3_MAT4_Case:
+
             lda     #<Test_VEC3_MAT4_CASE_PG
             sta     TXPTR
             lda     #>Test_VEC3_MAT4_CASE_PG
             sta     TXPTR + 1
+ 
+            lda     MAT4_A_PTR
+            sta     TMP
+            lda     MAT4_A_PTR + 1
+            sta     TMP + 1
+ 
+            lda     TMP
+            sta     MA00
+            lda     TMP + 1
+            sta     MA00 + 1            
+            SV MA01
+            SV MA02
+            SV MA03
+            SV MA10
+            SV MA11
+            SV MA12
+            SV MA13
+            SV MA20
+            SV MA21
+            SV MA22
+            SV MA23
+            SV MA30
+            SV MA31
+            SV MA32
+            SV MA33
+
+            lda     VEC3_IN_PTR
+            sta     TMP
+            lda     VEC3_IN_PTR + 1
+            sta     TMP + 1
+            lda     TMP
+            sta     V00
+            lda     TMP + 1
+            sta     V00 + 1   
+            SV      V01
+            SV      V02
+            
+            lda     VEC3_OUT_PTR
+            sta     TMP
+            lda     VEC3_OUT_PTR + 1
+            sta     TMP + 1
+            lda     TMP
+            sta     V10
+            lda     TMP + 1
+            sta     V10 + 1   
+            SV      V11
+            SV      V12
+            
+            lda     VEC3_EXP_PTR
+            sta     TMP
+            lda     VEC3_EXP_PTR + 1
+            sta     TMP + 1
+            lda     TMP
+            sta     V20
+            lda     TMP + 1
+            sta     V20 + 1   
+            SV      V21
+            SV      V22
+            
             jsr     DisplayPage
+            jsr     GetKey
             rts
 
 VEC3_MAT4_TEST_NUM:
@@ -123,8 +183,131 @@ Test_VEC3_MAT4_PG:
             .byte   ENDPAGE
 
 Test_VEC3_MAT4_CASE_PG:
+            .byte   CLS
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "VEC3 MAT4 MUL TEST", KEY_REVERSE_OFF, 0
             .byte   NEXTROW
-            .byte   STRING, KEY_WHITE, "CASE ", 0
+            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "MAT4", KEY_REVERSE_OFF, KEY_YELLOW, 0
+            .byte   NEXTROW
+
+            .byte   FIX16
+MA00:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+MA01:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+MA02:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+MA03:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   FIX16
+MA10:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+MA11:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+MA12:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+MA13:
+            .word   0
+
+            .byte   NEXTROW            
+            .byte   FIX16
+MA20:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+MA21:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+MA22:
+            .word   0
+            .byte   SPC            
+            .byte   FIX16
+MA23:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   FIX16
+MA30:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+MA31:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+MA32:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+MA33:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   NEXTROW
+
+            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "VEC3 IN", KEY_REVERSE_OFF, KEY_YELLOW, 0
+            .byte   NEXTROW
+            .byte   FIX16
+V00:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+V01:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+V02:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   NEXTROW
+
+            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "VEC3 OUT", KEY_REVERSE_OFF, KEY_YELLOW, 0
+            .byte   NEXTROW
+            .byte   FIX16
+V10:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+V11:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+V12:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   NEXTROW
+            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "VEC3 EXPECTED", KEY_REVERSE_OFF, KEY_YELLOW, 0
+            .byte   NEXTROW
+            .byte   FIX16
+V20:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+V21:
+            .word   0
+            .byte   SPC
+            .byte   FIX16
+V22:
+            .word   0
+
+            .byte   NEXTROW
+            .byte   NEXTROW
             .byte   STRING
 VEC3_MAT4_RESULT:
             .byte   KEY_WHITE, "P", KEY_WHITE, 0

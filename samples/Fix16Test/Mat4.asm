@@ -209,37 +209,37 @@ VEC3_MAT4_MUL:
 
             ; Compute 4 dot products: row 0 -> X', row 1 -> Y', row 2 -> Z', row 3 -> W'
             lda     #0
-            sta     VEC3_ROW_IDX
+            sta     @VEC3_ROW_IDX
 
 @RowLoop:
             ; acc = M[row, 0] * X (input offset = 0)
             lda     #0
-            sta     VEC3_IN_OFFSET
-            lda     #<VEC3_ACC
-            sta     VEC3_TERM_DST_LO
-            lda     #>VEC3_ACC
-            sta     VEC3_TERM_DST_HI
+            sta     @VEC3_IN_OFFSET
+            lda     #<@VEC3_ACC
+            sta     @VEC3_TERM_DST_LO
+            lda     #>@VEC3_ACC
+            sta     @VEC3_TERM_DST_HI
             jsr     @MulRowElemByInElem
 
             ; term = M[row, 1] * Y (input offset = 4) ; acc += term
             jsr     @AdvanceRowBy4
             lda     #4
-            sta     VEC3_IN_OFFSET
-            lda     #<VEC3_TERM
-            sta     VEC3_TERM_DST_LO
-            lda     #>VEC3_TERM
-            sta     VEC3_TERM_DST_HI
+            sta     @VEC3_IN_OFFSET
+            lda     #<@VEC3_TERM
+            sta     @VEC3_TERM_DST_LO
+            lda     #>@VEC3_TERM
+            sta     @VEC3_TERM_DST_HI
             jsr     @MulRowElemByInElem
             jsr     @AddTermToAcc
 
             ; term = M[row, 2] * Z (input offset = 8) ; acc += term
             jsr     @AdvanceRowBy4
             lda     #8
-            sta     VEC3_IN_OFFSET
-            lda     #<VEC3_TERM
-            sta     VEC3_TERM_DST_LO
-            lda     #>VEC3_TERM
-            sta     VEC3_TERM_DST_HI
+            sta     @VEC3_IN_OFFSET
+            lda     #<@VEC3_TERM
+            sta     @VEC3_TERM_DST_LO
+            lda     #>@VEC3_TERM
+            sta     @VEC3_TERM_DST_HI
             jsr     @MulRowElemByInElem
             jsr     @AddTermToAcc
 
@@ -250,31 +250,31 @@ VEC3_MAT4_MUL:
             ; Advance row pointer to start of next row (+4 bytes)
             jsr     @AdvanceRowBy4
 
-            ; Store dot product into VEC3_OUT_BUF (rows 0..2) or VEC3_W (row 3)
-            lda     VEC3_ROW_IDX
+            ; Store dot product into @VEC3_OUT_BUF (rows 0..2) or @VEC3_W (row 3)
+            lda     @VEC3_ROW_IDX
             cmp     #3
             beq     @StoreW
 
             jsr     @StoreAccToOutElem
-            inc     VEC3_ROW_IDX
-            lda     VEC3_ROW_IDX
+            inc     @VEC3_ROW_IDX
+            lda     @VEC3_ROW_IDX
             cmp     #4
             bne     @RowLoop
             beq     @CheckPersp
 
 @StoreW:
-            lda     #<VEC3_ACC
+            lda     #<@VEC3_ACC
             sta     VEC3_SRC_PTR
-            lda     #>VEC3_ACC
+            lda     #>@VEC3_ACC
             sta     VEC3_SRC_PTR + 1
 
-            lda     #<VEC3_W
+            lda     #<@VEC3_W
             sta     VEC3_DST_PTR
-            lda     #>VEC3_W
+            lda     #>@VEC3_W
             sta     VEC3_DST_PTR + 1
 
             lda     #4
-            sta     VEC3_COPY_LEN
+            sta     @VEC3_COPY_LEN
             jsr     @CopyBytes
 
 @CheckPersp:
@@ -282,57 +282,57 @@ VEC3_MAT4_MUL:
             ; Check W' for perspective divide:
             ; Skip divide if W' == 0 ($00000000) or W' == 1.0 ($00010000)
             ;----------------------------------------------------------------
-            lda     VEC3_W
-            ora     VEC3_W + 1
-            ora     VEC3_W + 2
-            ora     VEC3_W + 3
+            lda     @VEC3_W
+            ora     @VEC3_W + 1
+            ora     @VEC3_W + 2
+            ora     @VEC3_W + 3
             beq     @CopyFinalOut
 
-            lda     VEC3_W
+            lda     @VEC3_W
             bne     @DoPerspDiv
-            lda     VEC3_W + 1
+            lda     @VEC3_W + 1
             bne     @DoPerspDiv
-            lda     VEC3_W + 2
+            lda     @VEC3_W + 2
             cmp     #$01
             bne     @DoPerspDiv
-            lda     VEC3_W + 3
+            lda     @VEC3_W + 3
             bne     @DoPerspDiv
             beq     @CopyFinalOut
 
 @DoPerspDiv:
-            lda     #<VEC3_W
+            lda     #<@VEC3_W
             sta     FIX16_B_PTR
-            lda     #>VEC3_W
+            lda     #>@VEC3_W
             sta     FIX16_B_PTR + 1
 
-            lda     #<VEC3_DIV_QUOT
+            lda     #<@VEC3_DIV_QUOT
             sta     FIX16_RESULT_PTR
-            lda     #>VEC3_DIV_QUOT
+            lda     #>@VEC3_DIV_QUOT
             sta     FIX16_RESULT_PTR + 1
 
             ; Divide X', Y', Z' by W'
             lda     #0
-            sta     VEC3_ELEM_IDX
+            sta     @VEC3_ELEM_IDX
 @DivLoop:
             jsr     @LoadOutElemToDivNum
 
-            lda     #<VEC3_DIV_NUM
+            lda     #<@VEC3_DIV_NUM
             sta     FIX16_A_PTR
-            lda     #>VEC3_DIV_NUM
+            lda     #>@VEC3_DIV_NUM
             sta     FIX16_A_PTR + 1
 
             jsr     FIX16_DIV
             jsr     @StoreQuotToOutElem
 
-            inc     VEC3_ELEM_IDX
-            lda     VEC3_ELEM_IDX
+            inc     @VEC3_ELEM_IDX
+            lda     @VEC3_ELEM_IDX
             cmp     #3
             bne     @DivLoop
 
 @CopyFinalOut:
-            lda     #<VEC3_OUT_BUF
+            lda     #<@VEC3_OUT_BUF
             sta     VEC3_SRC_PTR
-            lda     #>VEC3_OUT_BUF
+            lda     #>@VEC3_OUT_BUF
             sta     VEC3_SRC_PTR + 1
 
             lda     VEC3_OUT_PTR
@@ -341,7 +341,7 @@ VEC3_MAT4_MUL:
             sta     VEC3_DST_PTR + 1
 
             lda     #12
-            sta     VEC3_COPY_LEN
+            sta     @VEC3_COPY_LEN
             jsr     @CopyBytes
             rts
 
@@ -350,7 +350,7 @@ VEC3_MAT4_MUL:
 ;----------------------------------------------------------------------------
 
 ; Multiplies M[row, col] at (VEC3_ROW_PTR) by input element at
-; (VEC3_IN_PTR + VEC3_IN_OFFSET), storing result at (VEC3_TERM_DST_LO/HI).
+; (VEC3_IN_PTR + @VEC3_IN_OFFSET), storing result at (@VEC3_TERM_DST_LO/HI).
 @MulRowElemByInElem:
             lda     VEC3_ROW_PTR
             sta     FIX16_A_PTR
@@ -359,25 +359,25 @@ VEC3_MAT4_MUL:
 
             clc
             lda     VEC3_IN_PTR
-            adc     VEC3_IN_OFFSET
+            adc     @VEC3_IN_OFFSET
             sta     FIX16_B_PTR
             lda     VEC3_IN_PTR + 1
             adc     #0
             sta     FIX16_B_PTR + 1
 
-            lda     VEC3_TERM_DST_LO
+            lda     @VEC3_TERM_DST_LO
             sta     FIX16_RESULT_PTR
-            lda     VEC3_TERM_DST_HI
+            lda     @VEC3_TERM_DST_HI
             sta     FIX16_RESULT_PTR + 1
 
             jsr     FIX16_MUL
             rts
 
-; Adds (VEC3_ROW_PTR) directly into VEC3_ACC
+; Adds (VEC3_ROW_PTR) directly into @VEC3_ACC
 @AddRowElemToAcc:
-            lda     #<VEC3_ACC
+            lda     #<@VEC3_ACC
             sta     FIX16_A_PTR
-            lda     #>VEC3_ACC
+            lda     #>@VEC3_ACC
             sta     FIX16_A_PTR + 1
 
             lda     VEC3_ROW_PTR
@@ -385,29 +385,29 @@ VEC3_MAT4_MUL:
             lda     VEC3_ROW_PTR + 1
             sta     FIX16_B_PTR + 1
 
-            lda     #<VEC3_ACC
+            lda     #<@VEC3_ACC
             sta     FIX16_RESULT_PTR
-            lda     #>VEC3_ACC
+            lda     #>@VEC3_ACC
             sta     FIX16_RESULT_PTR + 1
 
             jsr     FIX16_ADD
             rts
 
-; Adds VEC3_TERM into VEC3_ACC
+; Adds @VEC3_TERM into @VEC3_ACC
 @AddTermToAcc:
-            lda     #<VEC3_ACC
+            lda     #<@VEC3_ACC
             sta     FIX16_A_PTR
-            lda     #>VEC3_ACC
+            lda     #>@VEC3_ACC
             sta     FIX16_A_PTR + 1
 
-            lda     #<VEC3_TERM
+            lda     #<@VEC3_TERM
             sta     FIX16_B_PTR
-            lda     #>VEC3_TERM
+            lda     #>@VEC3_TERM
             sta     FIX16_B_PTR + 1
 
-            lda     #<VEC3_ACC
+            lda     #<@VEC3_ACC
             sta     FIX16_RESULT_PTR
-            lda     #>VEC3_ACC
+            lda     #>@VEC3_ACC
             sta     FIX16_RESULT_PTR + 1
 
             jsr     FIX16_ADD
@@ -424,77 +424,77 @@ VEC3_MAT4_MUL:
 @AdvanceRowBy4_Exit:
             rts
 
-; Copies VEC3_ACC (4 bytes) to VEC3_OUT_BUF[VEC3_ROW_IDX * 4]
+; Copies @VEC3_ACC (4 bytes) to @VEC3_OUT_BUF[@VEC3_ROW_IDX * 4]
 @StoreAccToOutElem:
-            lda     #<VEC3_ACC
+            lda     #<@VEC3_ACC
             sta     VEC3_SRC_PTR
-            lda     #>VEC3_ACC
+            lda     #>@VEC3_ACC
             sta     VEC3_SRC_PTR + 1
 
-            lda     VEC3_ROW_IDX
+            lda     @VEC3_ROW_IDX
             asl
             asl
             clc
-            adc     #<VEC3_OUT_BUF
+            adc     #<@VEC3_OUT_BUF
             sta     VEC3_DST_PTR
             lda     #0
-            adc     #>VEC3_OUT_BUF
+            adc     #>@VEC3_OUT_BUF
             sta     VEC3_DST_PTR + 1
 
             lda     #4
-            sta     VEC3_COPY_LEN
+            sta     @VEC3_COPY_LEN
             jsr     @CopyBytes
             rts
 
-; Copies VEC3_OUT_BUF[VEC3_ELEM_IDX * 4] (4 bytes) to VEC3_DIV_NUM
+; Copies @VEC3_OUT_BUF[@VEC3_ELEM_IDX * 4] (4 bytes) to @VEC3_DIV_NUM
 @LoadOutElemToDivNum:
-            lda     VEC3_ELEM_IDX
+            lda     @VEC3_ELEM_IDX
             asl
             asl
             clc
-            adc     #<VEC3_OUT_BUF
+            adc     #<@VEC3_OUT_BUF
             sta     VEC3_SRC_PTR
             lda     #0
-            adc     #>VEC3_OUT_BUF
+            adc     #>@VEC3_OUT_BUF
             sta     VEC3_SRC_PTR + 1
 
-            lda     #<VEC3_DIV_NUM
+            lda     #<@VEC3_DIV_NUM
             sta     VEC3_DST_PTR
-            lda     #>VEC3_DIV_NUM
+            lda     #>@VEC3_DIV_NUM
             sta     VEC3_DST_PTR + 1
 
             lda     #4
-            sta     VEC3_COPY_LEN
+            sta     @VEC3_COPY_LEN
             jsr     @CopyBytes
             rts
 
-; Copies VEC3_DIV_QUOT (4 bytes) to VEC3_OUT_BUF[VEC3_ELEM_IDX * 4]
+; Copies @VEC3_DIV_QUOT (4 bytes) to @VEC3_OUT_BUF[@VEC3_ELEM_IDX * 4]
 @StoreQuotToOutElem:
-            lda     #<VEC3_DIV_QUOT
+            lda     #<@VEC3_DIV_QUOT
             sta     VEC3_SRC_PTR
-            lda     #>VEC3_DIV_QUOT
+            lda     #>@VEC3_DIV_QUOT
             sta     VEC3_SRC_PTR + 1
 
-            lda     VEC3_ELEM_IDX
+            lda     @VEC3_ELEM_IDX
             asl
             asl
             clc
-            adc     #<VEC3_OUT_BUF
+            adc     #<@VEC3_OUT_BUF
             sta     VEC3_DST_PTR
             lda     #0
-            adc     #>VEC3_OUT_BUF
+            adc     #>@VEC3_OUT_BUF
             sta     VEC3_DST_PTR + 1
 
             lda     #4
-            sta     VEC3_COPY_LEN
+            sta     @VEC3_COPY_LEN
             jsr     @CopyBytes
             rts
 
-; Copies VEC3_COPY_LEN bytes from (VEC3_SRC_PTR) to (VEC3_DST_PTR)
+; Copies @VEC3_COPY_LEN bytes from (VEC3_SRC_PTR) to (VEC3_DST_PTR)
 @CopyBytes:
             ldy     #0
 @CopyBytes_Loop:
-            cpy     VEC3_COPY_LEN
+            cpy     @VEC3_COPY_LEN
             beq     @CopyBytes_Exit
             lda     (VEC3_SRC_PTR), y
             sta     (VEC3_DST_PTR), y
@@ -506,29 +506,29 @@ VEC3_MAT4_MUL:
 ;----------------------------------------------------------------------------
 ; Working Storage (ensure VEC3_ROW_PTR, VEC3_SRC_PTR, VEC3_DST_PTR are in ZP)
 ;----------------------------------------------------------------------------
-VEC3_ROW_IDX:
+@VEC3_ROW_IDX:
             .byte   0
-VEC3_ELEM_IDX:
+@VEC3_ELEM_IDX:
             .byte   0
-VEC3_IN_OFFSET:
+@VEC3_IN_OFFSET:
             .byte   0
-VEC3_COPY_LEN:
+@VEC3_COPY_LEN:
             .byte   0
-VEC3_TERM_DST_LO:
+@VEC3_TERM_DST_LO:
             .byte   0
-VEC3_TERM_DST_HI:
+@VEC3_TERM_DST_HI:
             .byte   0
-VEC3_ACC:
+@VEC3_ACC:
             .word   $0000, $0000
-VEC3_TERM:
+@VEC3_TERM:
             .word   $0000, $0000
-VEC3_W:
+@VEC3_W:
             .word   $0000, $0000
-VEC3_DIV_NUM:
+@VEC3_DIV_NUM:
             .word   $0000, $0000
-VEC3_DIV_QUOT:
+@VEC3_DIV_QUOT:
             .word   $0000, $0000
-VEC3_OUT_BUF:
+@VEC3_OUT_BUF:
             .word   $0000, $0000
             .word   $0000, $0000
             .word   $0000, $0000
