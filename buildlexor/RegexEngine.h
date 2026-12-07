@@ -19,6 +19,7 @@
 #include <cctype>
 #include <algorithm>
 #include <sstream>
+#include <format>
 #include <initializer_list>
 
 // ==============================================================
@@ -884,23 +885,36 @@ public:
         std::vector<DFAState*> min_dfa;
         for(auto& s : min_owners) min_dfa.push_back(s.get());
 
-        std::stringstream ss;
-        ss << "/**\n * @file " << class_name << ".hpp\n * @brief Auto-Generated Tokenizer Class\n * Powered by Thompson NFA + Powerset DFA + Hopcroft Minimization\n */\n";
-        ss << "#pragma once\n#include <string>\n#include <string_view>\n#include <vector>\n\n";
-        ss << "class " << class_name << " {\n";
-        ss << "private:\n";
-
-        ss << "    static inline constexpr int byte_to_class[256] = {\n        ";
+        std::stringstream header_ss;
+        
+        header_ss << std::format(
+R"(/**
+ * @file {}.hpp
+ * @brief Auto-Generated Tokenizer Class
+ * Powered by Thompson NFA + Powerset DFA + Hopcroft Minimization
+ */
+#pragma once
+#include <string>
+#include <string_view>
+#include <vector>
+  
+class {} {{
+private:
+    static inline constexpr int byte_to_class[256] = {{
+        )", class_name, class_name);
         for (int i = 0; i < 256; ++i) {
-            ss << eq.byte_to_class[i] << (i < 255 ? ", " : "");
-            if ((i + 1) % 16 == 0 && i < 255) ss << "\n        ";
-        }
-        ss << "\n    };\n\n";
+            header_ss << eq.byte_to_class[i] << (i < 255 ? ", " : "");
+            if ((i + 1) % 16 == 0 && i < 255) header_ss << "\n        ";
+        }         
+        header_ss << R"(
+    };
 
+)";
         int num_states = min_dfa.size();
-        ss << "    static inline constexpr int transition_table[" << num_states << "][" << eq.num_classes << "] = {\n";
+        header_ss << std::format(R"(    static inline constexpr int transition_table[{}][{}] = {{
+)", num_states, eq.num_classes);
         for (int s = 0; s < num_states; ++s) {
-            ss << "        {";
+            header_ss << "        {";
             for (int c = 0; c < eq.num_classes; ++c) {
                 int target = 0;
                 for (int b = 0; b < 256; ++b) {
@@ -909,105 +923,109 @@ public:
                         break;
                     }
                 }
-                ss << target << (c < eq.num_classes - 1 ? ", " : "");
+                header_ss << target << (c < eq.num_classes - 1 ? ", " : "");
             }
-            ss << "}" << (s < num_states - 1 ? ",\n" : "\n");
+            header_ss << "}" << (s < num_states - 1 ? ",\n" : "\n");
         }
-        ss << "    };\n\n";
+        header_ss << "    };\n\n";
 
-        ss << "    static inline constexpr int accept_table[" << num_states << "] = {\n        ";
+        header_ss << std::format("    static inline constexpr int accept_table[{}] = {{\n        ", num_states);
         for (int s = 0; s < num_states; ++s) {
-            ss << (min_dfa[s]->is_accept ? min_dfa[s]->token_id : 0) << (s < num_states - 1 ? ", " : "");
-            if ((s + 1) % 16 == 0 && s < num_states - 1) ss << "\n        ";
+            header_ss << (min_dfa[s]->is_accept ? min_dfa[s]->token_id : 0) << (s < num_states - 1 ? ", " : "");
+            if ((s + 1) % 16 == 0 && s < num_states - 1) header_ss << "\n        ";
         }
-        ss << "\n    };\n\n";
+        header_ss << "\n    };\n\n";
 
         // Anchor Tables
-        ss << "    static inline constexpr bool anchor_bol_table[" << num_states << "] = {\n        ";
+        header_ss << std::format("    static inline constexpr bool anchor_bol_table[{}] = {{\n        ", num_states);
         for (int s = 0; s < num_states; ++s) {
-            ss << (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol ? "true" : "false") << (s < num_states - 1 ? ", " : "");
-            if ((s + 1) % 16 == 0 && s < num_states - 1) ss << "\n        ";
+            header_ss << (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol ? "true" : "false") << (s < num_states - 1 ? ", " : "");
+            if ((s + 1) % 16 == 0 && s < num_states - 1) header_ss << "\n        ";
         }
-        ss << "\n    };\n\n";
+        header_ss << "\n    };\n\n";
 
-        ss << "    static inline constexpr bool anchor_eol_table[" << num_states << "] = {\n        ";
+        header_ss << std::format("    static inline constexpr bool anchor_eol_table[{}] = {{\n        ", num_states);
         for (int s = 0; s < num_states; ++s) {
-            ss << (min_dfa[s]->is_accept && min_dfa[s]->anchor_eol ? "true" : "false") << (s < num_states - 1 ? ", " : "");
-            if ((s + 1) % 16 == 0 && s < num_states - 1) ss << "\n        ";
+            header_ss << (min_dfa[s]->is_accept && min_dfa[s]->anchor_eol ? "true" : "false") << (s < num_states - 1 ? ", " : "");
+            if ((s + 1) % 16 == 0 && s < num_states - 1) header_ss << "\n        ";
         }
-        ss << "\n    };\n\n";
+        header_ss << "\n    };\n\n";
 
-        ss << "public:\n";
-        ss << "    /**\n     * @struct Token\n     * @brief Lexical token produced by the generated tokenizer.\n     */\n";
-        ss << "    struct Token {\n";
-        ss << "        int id;           /**< Matched token rule identifier. */\n";
-        ss << "        std::string text; /**< Lexeme text content. */\n";
-        ss << "        size_t position;  /**< Zero-based byte offset in source string. */\n";
-        ss << "        size_t line;      /**< One-based line number. */\n";
-        ss << "        size_t col;       /**< One-based column offset. */\n";
-        ss << "        int file;         /**< Source file descriptor/identifier. */\n\n";
+        header_ss << 
+R"(public:
+    /**
+    * @struct Token
+    * @brief Lexical token produced by the generated tokenizer.
+    */    
+    struct Token {
+        int id;           /**< Matched token rule identifier. */
+        std::string text; /**< Lexeme text content. */
+        size_t position;  /**< Zero-based byte offset in source string. */
+        size_t line;      /**< One-based line number. */
+        size_t col;       /**< One-based column offset. */
+        int file;         /**< Source file descriptor/identifier. */
 
-        ss << "        [[nodiscard]] bool is(int k) const { return id == k; }\n";
-        ss << "        [[nodiscard]] bool isNot(int k) const { return id != k; }\n";
-        ss << "        [[nodiscard]] bool is(std::string_view s) const { return s == text; }\n";
-        ss << "        [[nodiscard]] bool isNot(std::string_view s) const { return s != text; }\n";
-        ss << "    };\n\n";
+        [[nodiscard]] bool is(int k) const { return id == k; }
+        [[nodiscard]] bool isNot(int k) const { return id != k; }
+        [[nodiscard]] bool is(std::string_view s) const { return s == text; }
+        [[nodiscard]] bool isNot(std::string_view s) const { return s != text; }
+    };
 
-        ss << "    /**\n";
-        ss << "     * @brief Tokenizes an input string into a stream of tokens.\n";
-        ss << "     * @param input Source text to analyze.\n";
-        ss << "     * @param file ID representing source file origin.\n";
-        ss << "     * @return Vector of matched Token objects.\n";
-        ss << "     */\n";
-        ss << "    static std::vector<Token> tokenize(const std::string& input, int file) {\n";
-        ss << "        std::vector<Token> tokens;\n";
-        ss << "        size_t pos = 0;\n";
-        ss << "        size_t current_line = 1;\n";
-        ss << "        size_t current_column = 1;\n\n";
+    /**
+    * @brief Tokenizes an input string into a stream of tokens.\n";
+    * @param input Source text to analyze.\n";
+    * @param file ID representing source file origin.\n";
+    * @return Vector of matched Token objects.\n";
+    */
+    static std::vector<Token> tokenize(const std::string& input, int file) {
+        std::vector<Token> tokens;
+        size_t pos = 0;
+        size_t current_line = 1;
+        size_t current_column = 1;
 
-        ss << "        while (pos < input.size()) {\n";
-        ss << "            size_t start_pos = pos;\n";
-        ss << "            int current_state = 1;\n";
-        ss << "            int last_accept_state = 0;\n";
-        ss << "            size_t last_accept_pos = start_pos;\n\n";
+        while (pos < input.size()) {
+            size_t start_pos = pos;
+            int current_state = 1;
+            int last_accept_state = 0;
+            size_t last_accept_pos = start_pos;
 
-        ss << "            while (pos < input.size()) {\n";
-        ss << "                unsigned char byte = static_cast<unsigned char>(input[pos]);\n";
-        ss << "                current_state = transition_table[current_state][byte_to_class[byte]];\n";
-        ss << "                if (current_state == 0) break;\n";
-        ss << "                pos++;\n";
-        ss << "                if (accept_table[current_state] > 0) {\n";
-        ss << "                    bool bol_ok = !anchor_bol_table[current_state] || (current_column == 1);\n";
-        ss << "                    bool eol_ok = !anchor_eol_table[current_state] || (pos >= input.size() || input[pos] == '\\n' || input[pos] == '\\r');\n";
-        ss << "                    if (bol_ok && eol_ok) {\n";
-        ss << "                        last_accept_state = current_state;\n";
-        ss << "                        last_accept_pos = pos;\n";
-        ss << "                    }\n";
-        ss << "                }\n";
-        ss << "            }\n\n";
+            while (pos < input.size()) {
+                unsigned char byte = static_cast<unsigned char>(input[pos]);
+                current_state = transition_table[current_state][byte_to_class[byte]];
+                if (current_state == 0) break;
+                pos++;
+                if (accept_table[current_state] > 0) {
+                    bool bol_ok = !anchor_bol_table[current_state] || (current_column == 1);
+                    bool eol_ok = !anchor_eol_table[current_state] || (pos >= input.size() || input[pos] == '\n' || input[pos] == '\r');
+                    if (bol_ok && eol_ok) {
+                        last_accept_state = current_state;
+                        last_accept_pos = pos;
+                    }
+                }
+            }
 
-        ss << "            if (last_accept_state > 0) {\n";
-        ss << "                std::string lexeme = input.substr(start_pos, last_accept_pos - start_pos);\n";
-        ss << "                tokens.push_back({accept_table[last_accept_state], lexeme, start_pos, current_line, current_column, file});\n";
-        ss << "                pos = last_accept_pos;\n";
-        ss << "                \n";
-        ss << "                for (char c : lexeme) {\n";
-        ss << "                    if (c == '\\n') { current_line++; current_column = 1; }\n";
-        ss << "                    else { current_column++; }\n";
-        ss << "                }\n";
-        ss << "            } else {\n";
-        ss << "                char bad_char = input[start_pos];\n";
-        ss << "                tokens.push_back({-2, std::string(1, bad_char), start_pos, current_line, current_column, file});\n";
-        ss << "                pos = start_pos + 1;\n";
-        ss << "                \n";
-        ss << "                if (bad_char == '\\n') { current_line++; current_column = 1; }\n";
-        ss << "                else { current_column++; }\n";
-        ss << "            }\n";
-        ss << "        }\n";
-        ss << "        return tokens;\n";
-        ss << "    }\n";
-        ss << "};\n";
-
-        return ss.str();
+            if (last_accept_state > 0) {
+                std::string lexeme = input.substr(start_pos, last_accept_pos - start_pos);
+                tokens.push_back({accept_table[last_accept_state], lexeme, start_pos, current_line, current_column, file});
+                pos = last_accept_pos;
+                
+                for (char c : lexeme) {
+                    if (c == '\n') { current_line++; current_column = 1; }
+                    else { current_column++; }
+                }
+            } else {
+                char bad_char = input[start_pos];
+                tokens.push_back({-2, std::string(1, bad_char), start_pos, current_line, current_column, file});
+                pos = start_pos + 1;
+                
+                if (bad_char == '\n') { current_line++; current_column = 1; }
+                else { current_column++; }
+            }
+        }
+        return tokens;
+    }
+};
+)";
+        return header_ss.str();
     }
 };

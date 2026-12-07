@@ -72,9 +72,7 @@ Loop:
             jsr     Test_FIX16_DIV
             jsr     GetKey
             jsr     Test_MAT4_MUL
-            jsr     GetKey
             jsr     Test_VEC3_MAT4_MUL
-            jsr     GetKey
 
             jmp Loop
 

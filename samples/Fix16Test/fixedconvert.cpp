@@ -1,15 +1,12 @@
-#include <iostream>
-#include <iomanip>
-#include <cstdint>
-#include <cmath>
-#include <format>
-
 #define _USE_MATH_DEFINES
 #include <iostream>
 #include <cmath>
 #include <iomanip>
 #include <cstdint>
 #include <format>
+#include <exceptions>
+
+uint32_t floatToFix16_16(float value);
 
 int creatatble () {
     const int TABLE_SIZE = 256;
@@ -28,7 +25,12 @@ int creatatble () {
         
         // Scale to 16.16 and cast to a 32-bit signed integer
         int32_t fixedVal = static_cast<int32_t>(std::round(sinVal * SCALE));
-
+        int32_t fixed2Val = floatToFix16_16(sinVal * SCALE);
+        
+        if (fixedVal != fixed2Val) {
+            throw std::runtime_error(std::format("{} != {}\n", fixedVal, fixed2Val);
+        }
+        
         // Split into two 16-bit words (Little-endian: low word first, high word second)
         uint16_t lowWord = static_cast<uint16_t>(fixedVal & 0xFFFF);
         uint16_t highWord = static_cast<uint16_t>((fixedVal >> 16) & 0xFFFF);
