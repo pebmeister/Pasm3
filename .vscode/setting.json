@@ -22,5 +22,14 @@
       "-c64"
     ],
     "cwd": "${workspaceFolder}"
+  },
+  "cmake.releaseConfig": {
+    "args": [
+      "samples/Fix16Test/test.asm",
+      "-i",
+      "samples/Fix16Test/",
+      "-c64"
+    ],
+    "cwd": "${workspaceFolder}"
   }
 }
