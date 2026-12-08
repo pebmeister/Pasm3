@@ -13,8 +13,13 @@
         "-c64"
       ],
       "stopAtEntry": false,
-      "cwd": "${fileDirname}",
-      "environment": [],
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        {
+          "name": "PATH",
+          "value": "C:\\DevTools\\mingw64\\bin;C:\\DevTools\\bin;${env:PATH}"
+        }
+      ],
       "console": "internalConsole"
     },
     {
@@ -22,6 +27,7 @@
       "type": "cppdbg",
       "request": "launch",
       "program": "${command:cmake.launchTargetPath}",
+      "cwd": "${workspaceFolder}",
       "args": [
         "samples/Fix16Test/test.asm",
         "-i",
@@ -29,7 +35,6 @@
         "-c64"
       ],
       "stopAtEntry": false,
-      "cwd": "${workspaceFolder}",
       "environment": [
         {
           "name": "PATH",
