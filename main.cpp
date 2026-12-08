@@ -58,31 +58,7 @@ int main(int argc, char* argv[])
     try {
 
         /// Parse and validate command-line options.
-        Options options;
-        
-        if (argc > 1) { 
-            options = parse_args(argc, argv);
-        }
-        else {
-            std::string name = argv[0];
-            fs::path basePath = Parent(Parent(Parent(Parent(name))));
-
-            fs::path inc = basePath / "samples" / "Fix16Test" / "";
-            fs::path file = inc / "test.asm";
-            std::string incStr = inc.string();
-            std::string fileStr = file.string();
-
-            char* values[] = {
-                argv[0],
-                const_cast<char*>("-c64"),
-                fileStr.data(),
-                const_cast<char*>("-i"),
-                incStr.data(),
-                const_cast<char*>("-run")
-            };
-
-            options = parse_args(_countof(values), values);
-        }
+        Options options = parse_args(argc, argv);
 
         /// Resolve the base filename (excluding file extensions) used for output generation.
         std::string fname = options.out ? options.outfile : options.input_filenames[0];
@@ -148,7 +124,7 @@ int main(int argc, char* argv[])
 
         /// Convert assembled binary into a Commodore CRT cartridge image using the external 'cartconv' tool.
         if (options.cart) {
-            std::string command = std::format("cartconv -i {} -l {} {} -o {}.crt",
+            std::string command = std::format("cartconv -i \"{}\" -l {} {} -o \"{}.crt\"",
                 options.outfile, assembler.load_address, options.cart_options, base_name);
             std::cout << command << "\n";
             int exitCode = std::system(command.c_str());
@@ -202,15 +178,15 @@ int main(int argc, char* argv[])
             std::cout << std::format("Created {}\n", name);
 
             /// Construct VICE execution command specifying monitor command script and target image.
-            std::string command = std::format("x64sc.exe -moncommands {} ", name);
+            std::string command = std::format("x64sc.exe -moncommands \"{}\" ", name);
             if (options.d64) {
-                command += options.d64_diskname;
+                command += std::format("\"{}\"", options.d64_diskname);
             }
             else if (options.cart) {
-                command += std::format("-cartcrt {}.crt", base_name);
+                command += std::format("-cartcrt \"{}.crt\"", base_name);
             }
             else {                
-                command += options.outfile;
+                command += std::format("\"{}\"", options.outfile);
             }
             std::cout << command << "\n";
             int exitCode = std::system(command.c_str());            

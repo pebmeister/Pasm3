@@ -2,15 +2,16 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "(Windows) Launch",
-      "type": "cppvsdbg",
+      "name": "Launch CMake Target with ASM Args Debug Asm (GDB)",
+      "type": "cppdbg",
       "request": "launch",
       "program": "${command:cmake.launchTargetPath}",
       "args": [
         "samples/Fix16Test/test.asm",
         "-i",
         "samples/Fix16Test/",
-        "-c64"
+        "-c64",
+        "-debug"
       ],
       "stopAtEntry": false,
       "cwd": "${workspaceFolder}",
@@ -20,7 +21,8 @@
           "value": "C:\\DevTools\\mingw64\\bin;C:\\DevTools\\bin;${env:PATH}"
         }
       ],
-      "console": "internalConsole"
+
+      "externalConsole": false,
     },
     {
       "name": "Launch CMake Target with ASM Args (GDB)",
@@ -32,7 +34,8 @@
         "samples/Fix16Test/test.asm",
         "-i",
         "samples/Fix16Test/",
-        "-c64"
+        "-c64",
+        "-run"
       ],
       "stopAtEntry": false,
       "environment": [
