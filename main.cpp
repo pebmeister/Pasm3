@@ -16,7 +16,7 @@
 #include <vector>
 #include <filesystem>
 #include <format>
-#include <cctype>
+
 
 #define GEN_OPMAP
 #include "optype.h"
@@ -56,8 +56,10 @@
 int main(int argc, char* argv[])
 {
     try {
+
         /// Parse and validate command-line options.
         Options options = parse_args(argc, argv);
+
 
         /// Resolve the base filename (excluding file extensions) used for output generation.
         std::string fname = options.out ? options.outfile : options.input_filenames[0];
@@ -219,4 +221,4 @@ int main(int argc, char* argv[])
         return 1;
     }
     return 0;
-}
+ }
