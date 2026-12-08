@@ -1,0 +1,26 @@
+{
+  "cmake.configureOnOpen": false,
+  "cmake.buildDirectory": "${workspaceFolder}/build/vscode",
+  "cmake.generator": "Ninja Multi-Config",
+  "cmake.configureSettings": {
+    "CMAKE_C_COMPILER": "C:/DevTools/mingw64/bin/gcc.exe",
+    "CMAKE_CXX_COMPILER": "C:/DevTools/mingw64/bin/g++.exe",
+    "CMAKE_MAKE_PROGRAM": "C:/DevTools/mingw64/bin/ninja.exe"
+  },
+  "cmake.environment": {
+    "PATH": "C:\\DevTools\\mingw64\\bin;C:\\DevTools\\bin;${env:PATH}"
+  },
+  "cmake.buildArgs": [
+    "-j"
+  ],
+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+  "cmake.debugConfig": {
+    "args": [
+      "samples/Fix16Test/test.asm",
+      "-i",
+      "samples/Fix16Test/",
+      "-c64"
+    ],
+    "cwd": "${workspaceFolder}"
+  }
+}

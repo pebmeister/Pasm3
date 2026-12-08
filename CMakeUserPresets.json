@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "vscode-mingw-ninja",
+      "displayName": "MinGW-w64 + Ninja Multi-Config",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/vscode",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "C:/DevTools/mingw64/bin/gcc.exe",
+        "CMAKE_CXX_COMPILER": "C:/DevTools/mingw64/bin/g++.exe",
+        "CMAKE_MAKE_PROGRAM": "C:/DevTools/mingw64/bin/ninja.exe"
+      },
+      "environment": {
+        "PATH": "C:/DevTools/mingw64/bin;C:/DevTools/bin;$penv{PATH}"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "vscode-mingw-ninja",
+      "configuration": "Debug"
+    },
+    {
+      "name": "release",
+      "configurePreset": "vscode-mingw-ninja",
+      "configuration": "Release"
+    }
+  ]
+}
