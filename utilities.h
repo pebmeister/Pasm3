@@ -20,6 +20,23 @@
 struct SourceManager;
 struct AnonymousLabel;
 
+
+
+/**
+ * @brief gets the parent directory.
+ *
+ * @param filepath Target file path string.
+ * @return std::string parent directory
+*/
+inline std::string Parent(const std::string& filepath) {
+    namespace fs = std::filesystem;
+    
+    fs::path p(filepath);
+    auto path = p.parent_path();
+    return path.string();
+}
+
+
 /**
  * @brief Removes the extension from a file path.
  *

@@ -73,7 +73,7 @@ R"(Usage:
  * @return Options Returns Options on successful parsing.
  * @exception throws runtime_error on invalid parameters
  */
-Options parse_args(int argc, char* argv[])
+Options parse_args(int argc,  char* argv[])
 {
     Options options;
     auto arg = 1;

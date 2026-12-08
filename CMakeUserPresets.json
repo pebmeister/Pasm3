@@ -9,7 +9,9 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "C:/DevTools/mingw64/bin/gcc.exe",
         "CMAKE_CXX_COMPILER": "C:/DevTools/mingw64/bin/g++.exe",
-        "CMAKE_MAKE_PROGRAM": "C:/DevTools/mingw64/bin/ninja.exe"
+        "CMAKE_MAKE_PROGRAM": "C:/DevTools/mingw64/bin/ninja.exe",
+        "CMAKE_CXX_STANDARD":  "20"
+
       },
       "environment": {
         "PATH": "C:/DevTools/mingw64/bin;C:/DevTools/bin;$penv{PATH}"

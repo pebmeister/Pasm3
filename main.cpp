@@ -37,7 +37,7 @@
 #include "d64.h"
 #include "autoloader.h"
 #include "parseargs.h"
-
+#include "utilities.h"
 /**
  * @brief Application entry point for the 6502 cross-assembler.
  * 
@@ -58,8 +58,31 @@ int main(int argc, char* argv[])
     try {
 
         /// Parse and validate command-line options.
-        Options options = parse_args(argc, argv);
+        Options options;
+        
+        if (argc > 1) { 
+            options = parse_args(argc, argv);
+        }
+        else {
+            std::string name = argv[0];
+            fs::path basePath = Parent(Parent(Parent(Parent(name))));
 
+            fs::path inc = basePath / "samples" / "Fix16Test" / "";
+            fs::path file = inc / "test.asm";
+            std::string incStr = inc.string();
+            std::string fileStr = file.string();
+
+            char* values[] = {
+                argv[0],
+                const_cast<char*>("-c64"),
+                fileStr.data(),
+                const_cast<char*>("-i"),
+                incStr.data(),
+                const_cast<char*>("-run")
+            };
+
+            options = parse_args(_countof(values), values);
+        }
 
         /// Resolve the base filename (excluding file extensions) used for output generation.
         std::string fname = options.out ? options.outfile : options.input_filenames[0];
@@ -200,13 +223,13 @@ int main(int argc, char* argv[])
         if (options.launch) {
             std::string command = std::format("x64sc.exe ");
             if (options.d64) {
-                command += options.d64_diskname;
+                command += std::format("\"{}\"", options.d64_diskname);
             }
             else if (options.cart) {
-                command += std::format("-cartcrt {}.crt", base_name);
+                command += std::format("-cartcrt \"{}.crt\"", base_name);
             }
             else {                
-                command += options.outfile;
+                command += std::format("\"{}\"", options.outfile);
             }
             std::cout << command << "\n";
             int exitCode = std::system(command.c_str());            
