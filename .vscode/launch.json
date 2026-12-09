@@ -18,7 +18,7 @@
       "environment": [
         {
           "name": "PATH",
-          "value": "C:\\DevTools\\mingw64\\bin;C:\\DevTools\\bin;${env:PATH}"
+          "value": "C:\\DevTools\\mingw64\\bin;${env:PATH}"
         }
       ],
       "externalConsole": false,
@@ -40,7 +40,7 @@
       "environment": [
         {
           "name": "PATH",
-          "value": "C:\\DevTools\\mingw64\\bin;C:\\DevTools\\bin;${env:PATH}"
+          "value": "C:\\DevTools\\mingw64\\bin;${env:PATH}"
         }
       ],
       "externalConsole": false,
