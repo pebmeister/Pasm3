@@ -21,7 +21,6 @@
           "value": "C:\\DevTools\\mingw64\\bin;C:\\DevTools\\bin;${env:PATH}"
         }
       ],
-
       "externalConsole": false,
     },
     {

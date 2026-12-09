@@ -903,9 +903,12 @@ private:
     static inline constexpr int byte_to_class[256] = {{
         )", class_name, class_name);
         for (int i = 0; i < 256; ++i) {
-            header_ss << eq.byte_to_class[i] << (i < 255 ? ", " : "");
-            if ((i + 1) % 16 == 0 && i < 255) header_ss << "\n        ";
-        }         
+            header_ss << std::format("{}{}", eq.byte_to_class[i], (i < 255 ? ", " : ""));
+            if ((i + 1) % 16 == 0 && i < 255) {
+                header_ss << std::format(R"(
+    )");
+            }
+        }
         header_ss << R"(
     };
 
@@ -923,33 +926,47 @@ private:
                         break;
                     }
                 }
-                header_ss << target << (c < eq.num_classes - 1 ? ", " : "");
+                header_ss << std::format("{}{}", target, (c < eq.num_classes - 1 ? ", " : ""));
             }
-            header_ss << "}" << (s < num_states - 1 ? ",\n" : "\n");
+            header_ss << std::format("}}{}", (s < num_states - 1 ? ",\n" : "\n"));
         }
-        header_ss << "    };\n\n";
+        header_ss << std::format("    }};\n\n");
 
         header_ss << std::format("    static inline constexpr int accept_table[{}] = {{\n        ", num_states);
         for (int s = 0; s < num_states; ++s) {
-            header_ss << (min_dfa[s]->is_accept ? min_dfa[s]->token_id : 0) << (s < num_states - 1 ? ", " : "");
-            if ((s + 1) % 16 == 0 && s < num_states - 1) header_ss << "\n        ";
+            header_ss << std::format("{}{}", (min_dfa[s]->is_accept ? min_dfa[s]->token_id : 0), (s < num_states - 1 ? ", " : ""));
+            if ((s + 1) % 16 == 0 && s < num_states - 1) { 
+                header_ss << R"(
+        )";
+            }
         }
-        header_ss << "\n    };\n\n";
-
+        header_ss << R"(
+ };
+ 
+)";
         // Anchor Tables
         header_ss << std::format("    static inline constexpr bool anchor_bol_table[{}] = {{\n        ", num_states);
         for (int s = 0; s < num_states; ++s) {
-            header_ss << (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol ? "true" : "false") << (s < num_states - 1 ? ", " : "");
-            if ((s + 1) % 16 == 0 && s < num_states - 1) header_ss << "\n        ";
+            header_ss << std::format("{}{}", (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol ? "true" : "false"), (s < num_states - 1 ? ", " : ""));
+            if ((s + 1) % 16 == 0 && s < num_states - 1) {
+                header_ss << R"(
+    )";
+            }
         }
-        header_ss << "\n    };\n\n";
+        header_ss << R"(
+            };
+            
+        )";
 
         header_ss << std::format("    static inline constexpr bool anchor_eol_table[{}] = {{\n        ", num_states);
         for (int s = 0; s < num_states; ++s) {
             header_ss << (min_dfa[s]->is_accept && min_dfa[s]->anchor_eol ? "true" : "false") << (s < num_states - 1 ? ", " : "");
             if ((s + 1) % 16 == 0 && s < num_states - 1) header_ss << "\n        ";
         }
-        header_ss << "\n    };\n\n";
+        header_ss << R"(
+            };
+            
+        )";
 
         header_ss << 
 R"(public:
