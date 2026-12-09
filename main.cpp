@@ -142,8 +142,9 @@ int main(int argc, char* argv[])
             /// Prepend an automatic BASIC loader PRG file to launch the main binary if requested.
             if (options.autoloader) {
                 auto loader_code = CreateAutoLoader(name, assembler.load_address);
-                disk.addFile("LOADER", c64FileType(d64FileTypes::PRG), loader_code);
-                std::cout << std::format("Added LOADER.PRG to disk {}\n", options.d64_diskname);
+                const std::string loader = "LOADER";
+                disk.addFile(loader, c64FileType(d64FileTypes::PRG), loader_code);
+                std::cout << std::format("Added {}.PRG to disk {}\n", loader, options.d64_diskname);
             }
             
             disk.addFile(name, c64FileType(d64FileTypes::PRG), assembler.binary_output);

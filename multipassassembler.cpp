@@ -54,6 +54,7 @@ size_t MultiPassAssembler::GetInstructionSize(OP_TYPE mode) {
  * @throws std::runtime_error On convergence failure after max_passes.
  */
 void MultiPassAssembler::Assemble(std::vector<std::unique_ptr<Statement>>& statements) {
+    const std::string global_namespace = "GLOBAL_";
     pass = 1;
     changed = true;
     island_counter = 0;
@@ -80,7 +81,7 @@ void MultiPassAssembler::Assemble(std::vector<std::unique_ptr<Statement>>& state
         lastpasschanged = changed;
         stable = !lastpasschanged;
 
-        parent_scope="GLOBAL_";
+        parent_scope = global_namespace;
         changed = ResolutionPass(statements, anonymous_labels);
 
 
@@ -103,7 +104,7 @@ void MultiPassAssembler::Assemble(std::vector<std::unique_ptr<Statement>>& state
         throw std::runtime_error("Symbol resolution failed to converge after " + std::to_string(max_passes) +" passes.");
     }
 
-    parent_scope="GLOBAL_";
+    parent_scope = global_namespace;
     symbols_.reset_usage();
     vars_.reset_usage();
     EmitFinalPass(statements, anonymous_labels);

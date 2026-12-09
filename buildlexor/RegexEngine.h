@@ -40,11 +40,11 @@ struct CharRange {
  * @brief Represents a state node within a Non-deterministic Finite Automaton (NFA).
  */
 struct NFAState {
-    int id;                /**< Unique identifier for the NFA state. */
-    bool is_accept = false;/**< Flag indicating if this is an accepting/final state. */
-    int token_id = 0;      /**< Associated token identifier returned upon matching. */
-    bool anchor_bol = false; /**< Requires match at the beginning of a line / column 1 (^). */
-    bool anchor_eol = false; /**< Requires match at the end of a line / EOF ($). */
+    int id;                     /**< Unique identifier for the NFA state. */
+    bool is_accept = false;     /**< Flag indicating if this is an accepting/final state. */
+    int token_id = 0;           /**< Associated token identifier returned upon matching. */
+    bool anchor_bol = false;    /**< Requires match at the beginning of a line / column 1 (^). */
+    bool anchor_eol = false;    /**< Requires match at the end of a line / EOF ($). */
 
     std::vector<NFAState*> epsilon_transitions; /**< Unconditional (\f$\epsilon\f$) transitions. */
 
@@ -76,7 +76,7 @@ class NFABuilder {
 private:
     std::vector<std::unique_ptr<NFAState>> all_states_; /**< Memory owner for created NFA states. */
     int next_id_ = 0;                                   /**< Counter for generating unique state IDs. */
-    bool case_insensitive_ = false;                    /**< Flag toggling case-folding behavior. */
+    bool case_insensitive_ = false;                     /**< Flag toggling case-folding behavior. */
 
     /**
      * @brief Parses and resolves escape sequences within regex character classes or expressions.
@@ -906,7 +906,7 @@ private:
             header_ss << std::format("{}{}", eq.byte_to_class[i], (i < 255 ? ", " : ""));
             if ((i + 1) % 16 == 0 && i < 255) {
                 header_ss << std::format(R"(
-    )");
+        )");
             }
         }
         header_ss << R"(
@@ -941,7 +941,7 @@ private:
             }
         }
         header_ss << R"(
- };
+    };
  
 )";
         // Anchor Tables
@@ -950,13 +950,13 @@ private:
             header_ss << std::format("{}{}", (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol ? "true" : "false"), (s < num_states - 1 ? ", " : ""));
             if ((s + 1) % 16 == 0 && s < num_states - 1) {
                 header_ss << R"(
-    )";
+        )";
             }
         }
         header_ss << R"(
-            };
+    };
             
-        )";
+)";
 
         header_ss << std::format("    static inline constexpr bool anchor_eol_table[{}] = {{\n        ", num_states);
         for (int s = 0; s < num_states; ++s) {
@@ -964,9 +964,9 @@ private:
             if ((s + 1) % 16 == 0 && s < num_states - 1) header_ss << "\n        ";
         }
         header_ss << R"(
-            };
+    };
             
-        )";
+)";
 
         header_ss << 
 R"(public:

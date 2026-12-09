@@ -141,7 +141,7 @@ struct UnaryExpr : ExprNode {
  * @brief AST node representing a binary infix operator expression.
  */
 struct BinaryExpr : ExprNode {
-    int op;                            /**< Operator identifier (castable to TokenKind). */
+    int op;                           /**< Operator identifier (castable to TokenKind). */
     std::unique_ptr<ExprNode> lhs;    /**< Smart pointer to left-hand operand subtree. */
     std::unique_ptr<ExprNode> rhs;    /**< Smart pointer to right-hand operand subtree. */
 
@@ -169,7 +169,7 @@ struct BinaryExpr : ExprNode {
  */
 class ExprResult {
     std::unique_ptr<ExprNode> node_{nullptr}; /**< Root AST node pointer. */
-    bool invalid_{false};                      /**< Flag indicating parse/syntax error state. */
+    bool invalid_{false};                     /**< Flag indicating parse/syntax error state. */
 
 public:
     /**
