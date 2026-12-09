@@ -8,7 +8,6 @@
  *          terminal UI states via ANSI escape codes, and runs automated opcode testing routines.
  */
 
-#include <cassert>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -17,7 +16,6 @@
 #include <vector>
 #include <filesystem>
 #include <format>
-#include <cctype>
 
 
 #define GEN_OPMAP
@@ -42,6 +40,15 @@
 #include "macro_lib_test.h"
 
 #include "parseargs.h"
+
+#define TEST_ASSERT(condition) \
+    do { \
+        if (!(condition)) { \
+            throw std::runtime_error( \
+                std::format("Test failed: {} ({}:{})", \
+                    #condition, __FILE__, __LINE__)); \
+        } \
+    } while (false)
 
 // Helper class to construct C-style argc/argv arrays from standard strings
 class ArgBuilder {
@@ -89,43 +96,43 @@ void test_options() {
     {
         ArgBuilder args{"pasm3", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.input_filenames.size() == 1);
-        assert(opt.input_filenames[0] == "input.asm");
-        assert(opt.cpu == CPU::_6502);
-        assert(!opt.verbose);
-        assert(!opt.c64);
-        assert(!opt.debug);
-        assert(!opt.launch);
-        assert(!opt.cart);
-        assert(!opt.d64);
-        assert(!opt.autoloader);
-        assert(!opt.vs);
-        assert(!opt.xref);
-        assert(opt.max_pass == 10);
+        TEST_ASSERT(opt.input_filenames.size() == 1);
+        TEST_ASSERT(opt.input_filenames[0] == "input.asm");
+        TEST_ASSERT(opt.cpu == CPU::_6502);
+        TEST_ASSERT(!opt.verbose);
+        TEST_ASSERT(!opt.c64);
+        TEST_ASSERT(!opt.debug);
+        TEST_ASSERT(!opt.launch);
+        TEST_ASSERT(!opt.cart);
+        TEST_ASSERT(!opt.d64);
+        TEST_ASSERT(!opt.autoloader);
+        TEST_ASSERT(!opt.vs);
+        TEST_ASSERT(!opt.xref);
+        TEST_ASSERT(opt.max_pass == 10);
     }
 
     // 2. Output File (-o)
     {
         ArgBuilder args{"pasm3", "-o", "output.bin", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.out);
-        assert(opt.outfile == "output.bin");
+        TEST_ASSERT(opt.out);
+        TEST_ASSERT(opt.outfile == "output.bin");
     }
 
     // 3. Verbose Flag (-v)
     {
         ArgBuilder args{"pasm3", "-v", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.verbose);
+        TEST_ASSERT(opt.verbose);
     }
 
     // 4. Commodore 64 Format (-c64)
     {
         ArgBuilder args{"pasm3", "-c64", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.c64);
-        assert(opt.input_filenames.size() == 1);
-        assert(opt.input_filenames[0] == "input.asm");
+        TEST_ASSERT(opt.c64);
+        TEST_ASSERT(opt.input_filenames.size() == 1);
+        TEST_ASSERT(opt.input_filenames[0] == "input.asm");
     }
 
     // 5. Target CPU (-cpu)
@@ -133,12 +140,12 @@ void test_options() {
         // Test 65C02 explicit setting
         ArgBuilder args1{"pasm3", "-cpu", "65c02", "input.asm"};
         Options opt1 = parse_args(args1.argc(), args1.data());
-        assert(opt1.cpu == CPU::_65C02);
+        TEST_ASSERT(opt1.cpu == CPU::_65C02);
 
         // Test 6502 explicit setting
         ArgBuilder args2{"pasm3", "-cpu", "6502", "input.asm"};
         Options opt2 = parse_args(args2.argc(), args2.data());
-        assert(opt2.cpu == CPU::_6502);
+        TEST_ASSERT(opt2.cpu == CPU::_6502);
 
         // Test invalid CPU error
         bool caught = false;
@@ -148,25 +155,25 @@ void test_options() {
         } catch (const std::runtime_error&) {
             caught = true;
         }
-        assert(caught);
+        TEST_ASSERT(caught);
     }
 
     // 6. Include Directories (-i)
     {
         ArgBuilder args{"pasm3", "-i", "include/dir1", "-i", "include/dir2", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.include.size() == 2);
-        assert(opt.include[0] == "include/dir1");
-        assert(opt.include[1] == "include/dir2");
+        TEST_ASSERT(opt.include.size() == 2);
+        TEST_ASSERT(opt.include[0] == "include/dir1");
+        TEST_ASSERT(opt.include[1] == "include/dir2");
     }
 
     // 7. Symbol Tracing (-st)
     {
         ArgBuilder args{"pasm3", "-st", "MY_LABEL", "-st", "TEMP_VAR", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.traced_symbols.size() == 2);
-        assert(opt.traced_symbols[0] == "MY_LABEL");
-        assert(opt.traced_symbols[1] == "TEMP_VAR");
+        TEST_ASSERT(opt.traced_symbols.size() == 2);
+        TEST_ASSERT(opt.traced_symbols[0] == "MY_LABEL");
+        TEST_ASSERT(opt.traced_symbols[1] == "TEMP_VAR");
     }
 
     // 8. Command-Line Defined Symbols (-d)
@@ -174,58 +181,58 @@ void test_options() {
         // Decimal and Hexadecimal value definitions
         ArgBuilder args{"pasm3", "-d", "MAX_LEN", "255", "-d", "BASE_ADDR", "$C000", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.defined_symbols.size() == 2);
-        assert(opt.defined_symbols[0].first == "MAX_LEN");
-        assert(opt.defined_symbols[0].second == 255);
-        assert(opt.defined_symbols[1].first == "BASE_ADDR");
-        assert(opt.defined_symbols[1].second == 0xC000);
+        TEST_ASSERT(opt.defined_symbols.size() == 2);
+        TEST_ASSERT(opt.defined_symbols[0].first == "MAX_LEN");
+        TEST_ASSERT(opt.defined_symbols[0].second == 255);
+        TEST_ASSERT(opt.defined_symbols[1].first == "BASE_ADDR");
+        TEST_ASSERT(opt.defined_symbols[1].second == 0xC000);
     }
 
     // 9. Cartridge Conversion Options (-cart)
     {
         ArgBuilder args{"pasm3", "-cart", "\"-t ultimax\"", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.cart);
-        assert(opt.cart_options == "\"-t ultimax\"");
+        TEST_ASSERT(opt.cart);
+        TEST_ASSERT(opt.cart_options == "\"-t ultimax\"");
     }
 
     // 10. D64 Disk Image Creation (-d64)
     {
         ArgBuilder args{"pasm3", "-d64", "mydisk.d64", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.d64);
-        assert(opt.d64_diskname == "mydisk.d64");
+        TEST_ASSERT(opt.d64);
+        TEST_ASSERT(opt.d64_diskname == "mydisk.d64");
     }
 
     // 11. Autoloader Flag (-al)
     {
         ArgBuilder args{"pasm3", "-al", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.autoloader);
-        assert(opt.d64); // -al automatically sets -d64
+        TEST_ASSERT(opt.autoloader);
+        TEST_ASSERT(opt.d64); // -al automatically sets -d64
     }
 
     // 12. VICE Integration Options (-debug, -run, -vs)
     {
         ArgBuilder args{"pasm3", "-debug", "-vs", "symbols.vs", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.debug);
-        assert(opt.vs);
-        assert(opt.vs_name == "symbols.vs");
+        TEST_ASSERT(opt.debug);
+        TEST_ASSERT(opt.vs);
+        TEST_ASSERT(opt.vs_name == "symbols.vs");
     }
 
     // 13. Max Pass Count (-mp)
     {
         ArgBuilder args{"pasm3", "-mp", "20", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.max_pass == 20);
+        TEST_ASSERT(opt.max_pass == 20);
     }
 
     // 14. Cross Reference Symbol File (-xref)
     {
         ArgBuilder args{"pasm3", "-xref", "input.asm"};
         Options opt = parse_args(args.argc(), args.data());
-        assert(opt.xref);
+        TEST_ASSERT(opt.xref);
     }
 
     // 15. Conflicting Arguments Check (-run and -debug)
@@ -237,7 +244,7 @@ void test_options() {
         } catch (const std::runtime_error&) {
             caught = true;
         }
-        assert(caught);
+        TEST_ASSERT(caught);
     }
 
     // 16. Missing Input File Check
@@ -249,7 +256,7 @@ void test_options() {
         } catch (const std::runtime_error&) {
             caught = true;
         }
-        assert(caught);
+        TEST_ASSERT(caught);
     }
 }
 
