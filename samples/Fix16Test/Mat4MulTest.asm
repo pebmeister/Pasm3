@@ -255,13 +255,13 @@ Test_MAT4_MUL_PG:
             .byte   BRD_C, COLOR_GREEN
             .byte   SCR_C, COLOR_BLUE
             .byte   CLS
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MAT4 MUL TEST", KEY_REVERSE_OFF, 0
+            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "MAT4 MUL TEST", KEY_REVERSE_OFF, 0
             .byte   NEXTROW
             .byte   ENDPAGE
 
 Test_MAT4_MUL_CASE_PG:
             .byte   CLS
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MAT4 A", KEY_REVERSE_OFF, 0
+            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "MAT4 A", KEY_REVERSE_OFF, KEY_YELLOW, 0
             .byte   NEXTROW
 
             .byte   FIX16
@@ -333,7 +333,7 @@ A33:
 
             .byte   NEXTROW
             .byte   NEXTROW
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MAT4 B", KEY_REVERSE_OFF, 0
+            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "MAT4 B", KEY_REVERSE_OFF, KEY_YELLOW, 0
             .byte   NEXTROW
 
             .byte   FIX16
@@ -405,7 +405,7 @@ B33:
 
             .byte   NEXTROW
             .byte   NEXTROW
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MAT4 C", KEY_REVERSE_OFF, 0
+            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "MAT4 C", KEY_REVERSE_OFF, KEY_YELLOW, 0
             .byte   NEXTROW
 
             .byte   FIX16
@@ -477,7 +477,7 @@ C33:
 
             .byte   NEXTROW
             .byte   NEXTROW
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MAT4 EXPECTED", KEY_REVERSE_OFF, 0
+            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "MAT4 EXPECTED", KEY_REVERSE_OFF, KEY_YELLOW, 0
             .byte   NEXTROW
 
             .byte   FIX16
