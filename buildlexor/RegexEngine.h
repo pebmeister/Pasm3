@@ -944,29 +944,43 @@ private:
     };
  
 )";
-        // Anchor Tables
-        header_ss << std::format("    static inline constexpr bool anchor_bol_table[{}] = {{\n        ", num_states);
+        bool has_anchor_bol = false;
+        bool has_anchor_eol = false;    
         for (int s = 0; s < num_states; ++s) {
-            header_ss << std::format("{}{}", (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol ? "true" : "false"), (s < num_states - 1 ? ", " : ""));
-            if ((s + 1) % 16 == 0 && s < num_states - 1) {
-                header_ss << R"(
+            if (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol) has_anchor_bol = true;
+            if (min_dfa[s]->is_accept && min_dfa[s]->anchor_eol) has_anchor_eol = true;
+        }
+        bool has_anchor = has_anchor_bol || has_anchor_eol;
+
+        if (has_anchor) {
+            if (has_anchor_bol) {
+            // Anchor Tables
+            header_ss << std::format("    static inline constexpr bool anchor_bol_table[{}] = {{\n        ", num_states);
+            for (int s = 0; s < num_states; ++s) {
+                header_ss << std::format("{}{}", (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol ? "true" : "false"), (s < num_states - 1 ? ", " : ""));
+                if ((s + 1) % 16 == 0 && s < num_states - 1) {
+                    header_ss << R"(
         )";
+                }
+            }
+            header_ss << R"(
+    };
+            
+)";
+            }
+            if (has_anchor_eol) {
+
+                header_ss << std::format("    static inline constexpr bool anchor_eol_table[{}] = {{\n        ", num_states);
+                for (int s = 0; s < num_states; ++s) {
+                    header_ss << (min_dfa[s]->is_accept && min_dfa[s]->anchor_eol ? "true" : "false") << (s < num_states - 1 ? ", " : "");
+                    if ((s + 1) % 16 == 0 && s < num_states - 1) header_ss << "\n        ";
+                }
+                header_ss << R"(
+    };
+            
+)";
             }
         }
-        header_ss << R"(
-    };
-            
-)";
-
-        header_ss << std::format("    static inline constexpr bool anchor_eol_table[{}] = {{\n        ", num_states);
-        for (int s = 0; s < num_states; ++s) {
-            header_ss << (min_dfa[s]->is_accept && min_dfa[s]->anchor_eol ? "true" : "false") << (s < num_states - 1 ? ", " : "");
-            if ((s + 1) % 16 == 0 && s < num_states - 1) header_ss << "\n        ";
-        }
-        header_ss << R"(
-    };
-            
-)";
 
         header_ss << 
 R"(public:
@@ -1012,13 +1026,55 @@ R"(public:
                 if (current_state == 0) break;
                 pos++;
                 if (accept_table[current_state] > 0) {
-                    bool bol_ok = !anchor_bol_table[current_state] || (current_column == 1);
-                    bool eol_ok = !anchor_eol_table[current_state] || (pos >= input.size() || input[pos] == '\n' || input[pos] == '\r');
-                    if (bol_ok && eol_ok) {
+)";
+
+        if (!has_anchor) {
+            header_ss <<
+R"(                    last_accept_state = current_state;
+                    last_accept_pos = pos;
+                }
+)";
+
+        }
+        else {
+            if (has_anchor_bol) {
+                header_ss <<
+R"(                    bool bol_ok = !anchor_bol_table[current_state] || (current_column == 1);
+)";
+            }
+            if (has_anchor_eol) {
+                header_ss <<
+
+R"(                    bool eol_ok = !anchor_eol_table[current_state] || (pos >= input.size() || input[pos] == '\n' || input[pos] == '\r');
+)";
+            }
+        
+
+            if (has_anchor_bol && has_anchor_eol) {
+                    header_ss <<
+
+R"(                    if (bol_ok && eol_ok) {)";
+            }
+            else if (has_anchor_bol) {
+                    header_ss <<
+R"(                    if (bol_ok) {)"; 
+            }
+            else if (has_anchor_eol) {
+                    header_ss <<
+R"(                    if (eol_ok) {)"; 
+            }
+
+            header_ss <<
+R"(
                         last_accept_state = current_state;
                         last_accept_pos = pos;
                     }
                 }
+)";
+
+            }
+            header_ss <<
+R"(            
             }
 
             if (last_accept_state > 0) {
