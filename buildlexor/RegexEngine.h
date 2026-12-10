@@ -1059,7 +1059,7 @@ R"(                    if (bol_ok && eol_ok) {)";
                     header_ss <<
 R"(                    if (bol_ok) {)"; 
             }
-            else if (has_anchor_eol) {
+            else {
                     header_ss <<
 R"(                    if (eol_ok) {)"; 
             }
