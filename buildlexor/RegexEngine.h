@@ -954,16 +954,16 @@ private:
 
         if (has_anchor) {
             if (has_anchor_bol) {
-            // Anchor Tables
-            header_ss << std::format("    static inline constexpr bool anchor_bol_table[{}] = {{\n        ", num_states);
-            for (int s = 0; s < num_states; ++s) {
-                header_ss << std::format("{}{}", (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol ? "true" : "false"), (s < num_states - 1 ? ", " : ""));
-                if ((s + 1) % 16 == 0 && s < num_states - 1) {
-                    header_ss << R"(
+                // Anchor Tables
+                header_ss << std::format("    static inline constexpr bool anchor_bol_table[{}] = {{\n        ", num_states);
+                for (int s = 0; s < num_states; ++s) {
+                    header_ss << std::format("{}{}", (min_dfa[s]->is_accept && min_dfa[s]->anchor_bol ? "true" : "false"), (s < num_states - 1 ? ", " : ""));
+                    if ((s + 1) % 16 == 0 && s < num_states - 1) {
+                        header_ss << R"(
         )";
+                    }
                 }
-            }
-            header_ss << R"(
+                header_ss << R"(
     };
             
 )";
@@ -1049,7 +1049,6 @@ R"(                    bool eol_ok = !anchor_eol_table[current_state] || (pos >=
 )";
             }
         
-
             if (has_anchor_bol && has_anchor_eol) {
                     header_ss <<
 
