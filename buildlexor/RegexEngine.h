@@ -1074,8 +1074,7 @@ R"(
 
             }
             header_ss <<
-R"(            
-            }
+R"(            }
 
             if (last_accept_state > 0) {
                 std::string lexeme = input.substr(start_pos, last_accept_pos - start_pos);
