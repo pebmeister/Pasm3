@@ -813,7 +813,8 @@ void MultiPassAssembler::ProcessStatement(std::vector<std::unique_ptr<Statement>
             throw std::runtime_error(
                 std::format("Unknown statement type at ${:04X} File: {} Line: {}", 
                     pc, src_mgr.GetFileName(stmt->file), stmt->line));
-        }    }
+        }    
+    }
     st_index++;
 }
 
