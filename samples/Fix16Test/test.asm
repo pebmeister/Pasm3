@@ -15,5 +15,6 @@
     .inc "Vec3Mat4Test.asm"
     .inc "RotXTest.asm"
     .inc "RotYTest.asm"
+    .inc "RotZTest.asm"
     .inc "Print.asm"
     
