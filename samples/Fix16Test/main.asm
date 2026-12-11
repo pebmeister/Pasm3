@@ -73,7 +73,7 @@ Loop:
             jsr     GetKey
             jsr     Test_MAT4_MUL
             jsr     Test_VEC3_MAT4_MUL
-
+            jsr     Test_ROTATION_X
             jmp Loop
 
 GetKey:
