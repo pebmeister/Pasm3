@@ -13,6 +13,7 @@
     .inc "Fix16DivTest.asm"
     .inc "Mat4MulTest.asm"
     .inc "Vec3Mat4Test.asm"
-    .inc "RotTest.asm"
+    .inc "RotXTest.asm"
+    .inc "RotYTest.asm"
     .inc "Print.asm"
     
