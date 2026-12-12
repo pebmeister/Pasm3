@@ -265,6 +265,7 @@ ROTATION_X_TEST_PG:
             .byte   STRING, KEY_WHITE, "128 = 180 DEGREES", 0
             .byte   NEXTROW
             .byte   STRING, KEY_WHITE, "192 = 270 DEGREES", 0
+            .byte   NEXTROW
             .byte   ENDPAGE
 
 ROTATION_X_CASE_PG:

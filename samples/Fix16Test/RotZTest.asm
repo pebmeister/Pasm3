@@ -128,7 +128,6 @@ ROT_Z_TEST_EXPECTED:
             .word   $0000, $0000,  $0000, $0000,  $0000, $0001,  $0000, $0000
             .word   $0000, $0000,  $0000, $0000,  $0000, $0000,  $0000, $0001
 
-
 ;============================================================================
 ; ROTATION_Z DISPLAY
 ;============================================================================
@@ -141,7 +140,6 @@ Display_ROTATION_Z_PG:
             jsr     DisplayPage
             rts
 
-
 Display_ROTATION_Z_Case:
             lda     #<ROTATION_Z_CASE_PG
             sta     TXPTR
@@ -150,7 +148,6 @@ Display_ROTATION_Z_Case:
             jsr     DisplayPage
             jsr     GetKey
             rts
-
 
 ;============================================================================
 ; DISPLAY PAGES
@@ -171,9 +168,8 @@ ROTATION_Z_TEST_PG:
             .byte   STRING, KEY_WHITE, "128 = 180 DEGREES", 0
             .byte   NEXTROW
             .byte   STRING, KEY_WHITE, "192 = 270 DEGREES", 0
+            .byte   NEXTROW
             .byte   ENDPAGE
-
-
 
 ROTATION_Z_CASE_PG:
             .byte   NEXTROW

@@ -1,16 +1,19 @@
             PG_ZERO_START       = 5
+            ; Page zero memory layout
 
-            STR_PTR             = PG_ZERO_START
-            FIXPTR              = STR_PTR + 2
-            TEMP16              = FIXPTR + 2
-            TMP                 = TEMP16 + 2
-            FIX16_A_PTR         = TMP + 2
-            FIX16_B_PTR         = FIX16_A_PTR + 2
-            FIX16_RESULT_PTR    = FIX16_B_PTR + 2
-            FIX_EXPECTED_RESULT_PTR = FIX16_RESULT_PTR + 2
-            TXPTR               = FIX_EXPECTED_RESULT_PTR + 2
-            FIX16_WORK_A        = TXPTR + 2
-            FIX16_WORK_B        = FIX16_WORK_A + 4
+            STR_PTR             = PG_ZERO_START     ; Print.asm
+            FIXPTR              = STR_PTR + 2       ; Fix16.asm
+            TEMP16              = FIXPTR + 2        ; Fix16.asm
+            TMP                 = TEMP16 + 2        ; Fix16.asm
+            FIX16_A_PTR         = TMP + 2           ; Fix16.asm
+            FIX16_B_PTR         = FIX16_A_PTR + 2   ; Fix16.asm
+            FIX16_RESULT_PTR    = FIX16_B_PTR + 2   ; Fix16.asm
+
+
+            FIX_EXPECTED_RESULT_PTR = FIX16_RESULT_PTR + 2      ; Fix16AddTest.asm Fix16SubTest.asm Fix16MulTest.asm Fix16DivTest.asm
+            TXPTR               = FIX_EXPECTED_RESULT_PTR + 2   ; General use
+            FIX16_WORK_A        = TXPTR + 2         ; Fix16.asm
+            FIX16_WORK_B        = FIX16_WORK_A + 4  ; Fix16.asm
             FIX16_WORK_RESULT   = FIX16_WORK_B + 4
             FIX16_SIGN          = FIX16_WORK_RESULT + 4
             LOC                 = FIX16_SIGN + 1
@@ -44,12 +47,11 @@
 
             ; This will overwrite FIX16_WORK_A FIX16_WORK_A, B and RESULT 
             ; essentially just renamed for division
+            ; Fix16.asm
             DIV_REM             = FIX16_WORK_A 
             DIV_QUOT            = DIV_REM + 5
-
-            END_PG_ZERO          = VEC3_DST_PTR + 2
+            END_PG_ZERO         = VEC3_DST_PTR + 2
             
-
             GETIN   = $f13e
             CHRIN   = $f157
             CHROUT  = $ffd2
@@ -58,6 +60,26 @@
             BORDER  = $d020
             SCREENC = $d021
             
+; ============================================
+; C64 VIC-II COLOR EQUATES
+; ============================================
+            COLOR_BLACK = 0
+            COLOR_WHITE = 1
+            COLOR_RED = 2
+            COLOR_CYAN = 3
+            COLOR_PURPLE = 4
+            COLOR_GREEN = 5
+            COLOR_BLUE = 6
+            COLOR_YELLOW = 7
+            COLOR_ORANGE = 8
+            COLOR_BROWN = 9
+            COLOR_LIGHT_RED = 10
+            COLOR_DARK_GREY = 11        ; Also known as Grey 1
+            COLOR_MEDIUM_GREY = 12      ; Also known as Grey 2
+            COLOR_LIGHT_GREEN = 13
+            COLOR_LIGHT_BLUE = 14
+            COLOR_LIGHT_GREY = 15       ; Also known as Grey 3
+
             .basic_hdr
 
             lda     #$36

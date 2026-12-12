@@ -16,5 +16,6 @@
     .inc "RotXTest.asm"
     .inc "RotYTest.asm"
     .inc "RotZTest.asm"
+    .inc "page.asm"
     .inc "Print.asm"
     

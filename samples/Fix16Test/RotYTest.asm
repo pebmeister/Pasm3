@@ -94,7 +94,6 @@ Display_ROTATION_Y_PG:
             jsr     DisplayPage
             rts
 
-
 Display_ROTATION_Y_Case:
             lda     #<ROTATION_Y_CASE_PG
             sta     TXPTR
@@ -104,7 +103,6 @@ Display_ROTATION_Y_Case:
 
             jsr     GetKey
             rts
-
 
 ;============================================================================
 ; TEST DATA
@@ -154,7 +152,6 @@ ROT_Y_TEST_EXPECTED:
             .word   $0000,$0000
             .word   $0000,$0000
             .word   $0000,$0001
-
 
 ;------------------------------------
 ; [1] 90 degrees
@@ -215,7 +212,6 @@ ROT_Y_TEST_EXPECTED:
             .word   $0000,$0000
             .word   $0000,$0001
 
-
 ;------------------------------------
 ; [3] 270 degrees
 ;
@@ -245,7 +241,6 @@ ROT_Y_TEST_EXPECTED:
             .word   $0000,$0000
             .word   $0000,$0001
 
-
 ;============================================================================
 ; DISPLAY PAGES
 ;============================================================================
@@ -265,8 +260,8 @@ ROTATION_Y_TEST_PG:
             .byte   STRING, KEY_WHITE, "128 = 180 DEGREES", 0
             .byte   NEXTROW
             .byte   STRING, KEY_WHITE, "192 = 270 DEGREES", 0
+            .byte   NEXTROW
             .byte   ENDPAGE
-
 
 ROTATION_Y_CASE_PG:
             .byte   NEXTROW
