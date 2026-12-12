@@ -299,7 +299,7 @@
 ; KEY_ALT       NONE
 ; KEY_CAPS      NONE
             KEY_HELP = $84              ; HELP
-            KEY_HELP = $84              ; HELP
+;            KEY_HELP = $84              ; HELP
             KEY_LINEFEED = $0a          ; LF
 ; KEY_40_80     NONE
 ; KEY_SCR       NONE
