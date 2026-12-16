@@ -1,10 +1,12 @@
+
     .inc "main.asm"
 
     .inc "Config.asm"
     .inc "Fix16.asm"
     .inc "Keys.asm"
-    .inc "mem.asm"
     .inc "Mat4.asm"
+    .inc "mem.asm"
+    .inc "model.asm"
     .inc "page.asm"
     .inc "Print.asm"
     .inc "rot.asm"
@@ -23,4 +25,5 @@
         .inc "RotYTest.asm"
         .inc "RotZTest.asm"
         .inc "TestConfig.asm"
+        .inc "TestModel.asm"
     .endif

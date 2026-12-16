@@ -7,7 +7,7 @@ Test_MODEL:
             
             ldy    #$00
             lda    MODEL_PTR, y
-            sta    NUMVERTICES, y
+            sta    Test_Model_PG@NUMVERTICES, y
 
             clc
             lda     MD_EXP_PTR
@@ -28,10 +28,10 @@ Test_MODEL:
             bcc     @Y_
             inc     MD_EXP_PTR + 1
 @Y_:
-            lda    MODEL_PTR
-            sta    Test_Display_VertexPG@VERT_Y
-            lda    MODEL_PTR + 1
-            sta    Test_Display_VertexPG@VERT_Y + 1
+            lda     MODEL_PTR
+            sta     Test_Display_VertexPG@VERT_Y
+            lda     MODEL_PTR + 1
+            sta     Test_Display_VertexPG@VERT_Y + 1
 
             clc
             lda     MD_EXP_PTR
@@ -40,10 +40,10 @@ Test_MODEL:
             bcc     @Z_
             inc     MD_EXP_PTR + 1
 @Z_:
-            lda    MODEL_PTR
-            sta    Test_Display_VertexPG@VERT_Z
-            lda    MODEL_PTR + 1
-            sta    Test_Display_VertexPG@VERT_Z + 1
+            lda     MODEL_PTR
+            sta     Test_Display_VertexPG@VERT_Z
+            lda     MODEL_PTR + 1
+            sta     Test_Display_VertexPG@VERT_Z + 1
 
 
             lda     #<Test_Model_PG
@@ -70,7 +70,6 @@ Test_Model_PG:
             .byte   INT8_I
 @NUMFACES
             .byte  0 
-            .byte   ENDPAGE
 
 Test_Display_VertexPG:
             .byte   NEXTROW

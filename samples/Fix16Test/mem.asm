@@ -46,7 +46,7 @@
                 FIX_EXPECTED_RESULT_PTR  = LOC + 2
                 MAT4_EXP_PTR             = FIX_EXPECTED_RESULT_PTR + 2  
                 VEC3_EXP_PTR             = MAT4_EXP_PTR + 2        
-                MD_EXP_PTR               = VEC3_EXP_PTR + 2        
+                MD_EXP_PTR               = VEC3_EXP_PTR + 2    
             .endif
 
 ; ============================================

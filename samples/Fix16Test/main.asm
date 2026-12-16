@@ -1,9 +1,11 @@
 
-
             .basic_hdr
 
             lda     #$36
             sta     1
+
+            jsr     InitializeCubeModel
+
 Loop:
             .ifdef __TEST__
                 jsr     Test_FIX16_ADD
@@ -16,6 +18,7 @@ Loop:
                 jsr     Test_ROTATION_Y
                 jsr     Test_ROTATION_Z        
                 jsr     Test_CONFIG
+                jsr     Test_MODEL
             .endif
 
             jmp     Loop
