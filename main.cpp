@@ -17,7 +17,6 @@
 #include <filesystem>
 #include <format>
 
-
 #define GEN_OPMAP
 #include "optype.h"
 #undef GEN_OPMAP

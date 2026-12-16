@@ -89,6 +89,7 @@ Test_FIX16:
             jmp     @Test_FIX16_Loop
 
 @Test_FIX16_Done:
+            jsr    GetKey
             rts
 
 Display_FIX16_PG:

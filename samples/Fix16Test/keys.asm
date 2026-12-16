@@ -11,7 +11,7 @@
             KEY_F2  = $89               ; F2 (Shifted)
             KEY_F4  = $8a               ; F4 (Shifted)
             KEY_F6  = $8b               ; F6 (Shifted)
-            KEY_F8  = $8c               ; F8 (Sifted)
+            KEY_F8  = $8c               ; F8 (Shifted)
 
 ; --- First Row ---
             KEY_LEFT_ARROW = $5f        ; <-
