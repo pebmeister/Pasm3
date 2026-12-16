@@ -1,14 +1,14 @@
     .inc "main.asm"
 
-    .inc "Keys.asm"
     .inc "Fix16.asm"
+    .inc "Keys.asm"
+    .inc "mem.asm"
     .inc "Mat4.asm"
-    .inc "rot.asm"
-    .inc "trig.asm"
-    .inc "sin.asm"
     .inc "page.asm"
     .inc "Print.asm"
-    .inc "mem.asm"
+    .inc "rot.asm"
+    .inc "sin.asm"
+    .inc "trig.asm"
 
     .ifdef __TEST__
         .inc "Fix16Test.asm"
