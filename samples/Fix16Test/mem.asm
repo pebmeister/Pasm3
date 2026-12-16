@@ -60,8 +60,8 @@
             COLOR_ORANGE        = 8
             COLOR_BROWN         = 9
             COLOR_LIGHT_RED     = 10
-            COLOR_DARK_GREY     = 11        ; Also known as Grey 1
-            COLOR_MEDIUM_GREY   = 12      ; Also known as Grey 2
+            COLOR_DARK_GREY     = 11       ; Also known as Grey 1
+            COLOR_MEDIUM_GREY   = 12       ; Also known as Grey 2
             COLOR_LIGHT_GREEN   = 13
             COLOR_LIGHT_BLUE    = 14
             COLOR_LIGHT_GREY    = 15       ; Also known as Grey 3
@@ -74,5 +74,3 @@
             BORDER              = $d020
             SCREENC             = $d021
             
-
- 

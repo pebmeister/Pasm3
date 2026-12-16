@@ -15,6 +15,7 @@ Loop:
                 jsr     Test_ROTATION_X
                 jsr     Test_ROTATION_Y
                 jsr     Test_ROTATION_Z        
+                jsr     Test_CONFIG
             .endif
 
             jmp     Loop

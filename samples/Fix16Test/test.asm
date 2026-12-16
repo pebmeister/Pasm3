@@ -1,5 +1,6 @@
     .inc "main.asm"
 
+    .inc "Config.asm"
     .inc "Fix16.asm"
     .inc "Keys.asm"
     .inc "mem.asm"
@@ -9,7 +10,7 @@
     .inc "rot.asm"
     .inc "sin.asm"
     .inc "trig.asm"
-
+    
     .ifdef __TEST__
         .inc "Fix16Test.asm"
         .inc "Fix16AddTest.asm"
@@ -21,4 +22,5 @@
         .inc "RotXTest.asm"
         .inc "RotYTest.asm"
         .inc "RotZTest.asm"
+        .inc "TestConfig.asm"
     .endif
