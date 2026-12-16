@@ -8,6 +8,8 @@
 
 Loop:
             .ifdef __TEST__
+                jsr     Test_MODEL
+                
                 jsr     Test_FIX16_ADD
                 jsr     Test_FIX16_SUB
                 jsr     Test_FIX16_MUL
@@ -18,7 +20,6 @@ Loop:
                 jsr     Test_ROTATION_Y
                 jsr     Test_ROTATION_Z        
                 jsr     Test_CONFIG
-                jsr     Test_MODEL
             .endif
 
             jmp     Loop
