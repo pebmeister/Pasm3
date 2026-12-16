@@ -31,19 +31,22 @@
             VEC3_DST_PTR        = VEC3_SRC_PTR + 2      ; Mat4.asm
             VEC3_OUT_PTR        = VEC3_DST_PTR + 2      ; Mat4.asm
             VEC3_IN_PTR         = VEC3_OUT_PTR + 2      ; Mat4.asm
-
             STR_PTR             = VEC3_IN_PTR + 2       ; Print.asm
 
-            TXPTR               = STR_PTR + 2           ; General use 
+            MODEL_PTR           = STR_PTR + 2           ; Model.asm  
+
+            TXPTR               = MODEL_PTR + 2         ; General use 
             TEMP16              = TXPTR + 2             ; General use
             TMP                 = TEMP16 + 2            ; General use
             FIXPTR              = TMP + 2               ; General use
             LOC                 = FIXPTR + 2            ; General use
 
+
             .ifdef __TEST__
                 FIX_EXPECTED_RESULT_PTR  = LOC + 2
                 MAT4_EXP_PTR             = FIX_EXPECTED_RESULT_PTR + 2  
-                VEC3_EXP_PTR             = MAT4_EXP_PTR + 2                
+                VEC3_EXP_PTR             = MAT4_EXP_PTR + 2        
+                MD_EXP_PTR               = VEC3_EXP_PTR + 2        
             .endif
 
 ; ============================================
