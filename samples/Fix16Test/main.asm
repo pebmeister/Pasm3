@@ -4,8 +4,9 @@
             lda     #$36
             sta     1
 
+            jsr     InitConfig
             jsr     InitializeCubeModel
-
+            
 Loop:
             .ifdef __TEST__
                 jsr     Test_MODEL

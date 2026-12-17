@@ -198,15 +198,159 @@ NEG_ROT_SINE
             sbc     ROT_SINE+3
             sta     ROT_NEG_SINE+3
             rts
-           
-ROT_X_ANGLE .byte   1
-ROT_Y_ANGLE .byte   1
-ROT_Z_ANGLE .byte   1
 
-ROT_SINE    .word   0, 0
-ROT_NEG_SINE .word  0, 0
-ROT_COSINE  .word   0, 0
+;============================================================================
+; BUILD ROTATION MATRIX
+;
+; Rotation order:
+;       ROTATION_MATRIX = ROT_Z * ROT_Y * ROT_X
+;
+; Flags:
+;       $01 = X changed
+;       $02 = Y changed
+;       $04 = Z changed
+;============================================================================
 
-ROT_X_MATRIX .ds    64
-ROT_Y_MATRIX .ds    64
-ROT_Z_MATRIX .ds    64
+BUILD_ROTATION_MATRIX:
+
+            lda     #$00
+            sta     @RotFlags
+
+            ;------------------------------------
+            ; Check X rotation
+            ;------------------------------------
+            lda     ROT_X_ANGLE_
+            cmp     ROT_X_ANGLE
+            beq     @RotY
+
+            ; Rotate X
+            sta     ROT_X_ANGLE
+            jsr     ROTATION_X
+
+            lda     @RotFlags
+            ora     #$01
+            sta     @RotFlags
+
+@RotY:
+            ;------------------------------------
+            ; Check Y rotation
+            ;------------------------------------
+            lda     ROT_Y_ANGLE_
+            cmp     ROT_Y_ANGLE
+            beq     @RotZ
+
+            ; Rotate Y
+            sta     ROT_Y_ANGLE
+            jsr     ROTATION_Y
+
+            lda     @RotFlags
+            ora     #$02
+            sta     @RotFlags
+
+@RotZ:
+            ;------------------------------------
+            ; Check Z rotation
+            ;------------------------------------
+            lda     ROT_Z_ANGLE_
+            cmp     ROT_Z_ANGLE
+            beq     @Create_Rot_ZY
+
+            ; Rotate Z
+            sta     ROT_Z_ANGLE
+            jsr     ROTATION_Z
+
+            lda     @RotFlags
+            ora     #$04
+            sta     @RotFlags
+
+@Create_Rot_ZY:
+
+            ;------------------------------------
+            ; Rebuild ZY if Y or Z changed
+            ;------------------------------------
+            lda     @RotFlags
+            and     #$06
+            beq     @Build_Final_Rotation
+
+            ; MAT4_A_PTR = ROT_Z_MATRIX
+            lda     #<ROT_Z_MATRIX
+            sta     MAT4_A_PTR
+            lda     #>ROT_Z_MATRIX
+            sta     MAT4_A_PTR + 1
+
+            ; MAT4_B_PTR = ROT_Y_MATRIX
+            lda     #<ROT_Y_MATRIX
+            sta     MAT4_B_PTR
+            lda     #>ROT_Y_MATRIX
+            sta     MAT4_B_PTR + 1
+
+            ; MAT4_C_PTR = ROT_ZY_MATRIX
+            lda     #<ROT_ZY_MATRIX
+            sta     MAT4_C_PTR
+            lda     #>ROT_ZY_MATRIX
+            sta     MAT4_C_PTR + 1
+
+            ; ROT_ZY_MATRIX = ROT_Z_MATRIX * ROT_Y_MATRIX
+            jsr     MAT4_MUL
+
+
+@Build_Final_Rotation:
+
+            ;------------------------------------
+            ; Rebuild final rotation if anything
+            ; changed
+            ;------------------------------------
+            lda     @RotFlags
+            beq     @Done_Rotation
+
+            ; MAT4_A_PTR = ROT_ZY_MATRIX
+            lda     #<ROT_ZY_MATRIX
+            sta     MAT4_A_PTR
+            lda     #>ROT_ZY_MATRIX
+            sta     MAT4_A_PTR + 1
+
+            ; MAT4_B_PTR = ROT_X_MATRIX
+            lda     #<ROT_X_MATRIX
+            sta     MAT4_B_PTR
+            lda     #>ROT_X_MATRIX
+            sta     MAT4_B_PTR + 1
+
+            ; MAT4_C_PTR = ROT_MATRIX
+            lda     #<ROT_MATRIX
+            sta     MAT4_C_PTR
+            lda     #>ROT_MATRIX
+            sta     MAT4_C_PTR + 1
+
+            ; ROT_MATRIX = ROT_ZY_MATRIX * ROT_X_MATRIX
+            jsr     MAT4_MUL
+
+@Done_Rotation:
+            rts
+
+;============================================================================
+; ROTATION MATRIX WORKING STORAGE
+;============================================================================
+
+@RotFlags:
+            .byte   0
+
+
+ROT_X_ANGLE     .byte   0
+ROT_Y_ANGLE     .byte   0
+ROT_Z_ANGLE     .byte   0
+
+; new rot angle - for caching
+ROT_X_ANGLE_    .byte   0
+ROT_Y_ANGLE_    .byte   0
+ROT_Z_ANGLE_    .byte   0
+
+ROT_SINE        .word   0, 0
+ROT_NEG_SINE    .word   0, 0
+ROT_COSINE      .word   0, 0
+
+ROT_X_MATRIX    .ds     64
+ROT_Y_MATRIX    .ds     64
+ROT_Z_MATRIX    .ds     64
+
+ROT_ZY_MATRIX:  .ds     64
+ROT_MATRIX      .ds     64

@@ -124,7 +124,6 @@ Test_MODEL_Done:
             ; Initialize face counters
             ;------------------------------------
             lda     #$00
-            sta     Test_MODEL_C_FACE
             sta     Test_MODEL_C_FACE_VERTEX
 
             ;------------------------------------
@@ -247,7 +246,7 @@ Test_Model_PG:
             .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MODEL ", KEY_REVERSE_OFF, 0
             .byte   NEXTROW
 
-            .byte   STRING, "NUMVERTICES: ", 0
+            .byte   STRING, KEY_YELLOW, "VERTICES: ", KEY_WHITE, 0
             .byte   INT8_I
 @NUMVERTICES
             .byte   0
@@ -262,19 +261,19 @@ Test_Model_PG:
 Display_Vert_PG:
             .byte   NEXTROW
 
-            .byte   STRING, "X: ", 0
+            .byte   STRING, KEY_YELLOW, "X: ", KEY_WHITE, 0
             .byte   FIX16
 @VERT_X
             .word   0
 
             .byte   TAB, 12
-            .byte   STRING, "Y: ", 0
+            .byte   STRING, KEY_YELLOW, "Y: ", KEY_WHITE, 0
             .byte   FIX16
 @VERT_Y
             .word   0
 
             .byte   TAB, 24
-            .byte   STRING, "Z: ", 0
+            .byte   STRING, KEY_YELLOW, "Z: ", KEY_WHITE, 0
             .byte   FIX16
 @VERT_Z
             .word   0
@@ -289,11 +288,10 @@ Display_Vert_PG:
 Display_Faces_PG:
             .byte   NEXTROW
             .byte   NEXTROW
-            .byte   STRING, "FACES: ", 0
+            .byte   STRING, KEY_YELLOW, "FACES: ", KEY_WHITE, 0
             .byte   INT8_I
 @NUMFACES
             .byte   0
-            .byte   NEXTROW
             .byte   ENDPAGE
 
 
@@ -303,11 +301,11 @@ Display_Faces_PG:
 
 Display_Face_Vertex_Cnt_PG:
             .byte   NEXTROW
-            .byte   STRING, "(VERTS ", 0
+            .byte   STRING, KEY_GREEN, "(", KEY_YELLOW, "VERTICES ", KEY_WHITE, 0
             .byte   INT8_I
 @NUMVERTS
             .byte   0
-            .byte   STRING, ") ", 0
+            .byte   STRING, KEY_GREEN, ") ", 0
             .byte   ENDPAGE
 
 
@@ -316,6 +314,7 @@ Display_Face_Vertex_Cnt_PG:
 ;============================================================================
 
 Display_Face_Vertex_PG:
+            .byte   STRING, KEY_WHITE, 0
             .byte   SPC
             .byte   INT8_I
 @VERT

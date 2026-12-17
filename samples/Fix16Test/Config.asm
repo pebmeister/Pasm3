@@ -15,3 +15,23 @@
         Sx                  .word $0000, $0001    ; 1
         Sy                  .word $0000, $0001    ; 1   
         Sz                  .word $0000, $0001    ; 1
+
+; initialize. 
+; make intial values not match so it will 
+; calculate the initial matrices  
+InitConfig
+        ldx     Rx
+        stx     ROT_X_ANGLE_
+        inx
+        stx     ROT_X_ANGLE
+
+        ldx     Ry
+        stx     ROT_Y_ANGLE_
+        inx
+        stx     ROT_Y_ANGLE
+
+        ldx     Rz
+        stx     ROT_Z_ANGLE_
+        inx
+        stx     ROT_Z_ANGLE
+        rts

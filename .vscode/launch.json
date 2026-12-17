@@ -11,6 +11,9 @@
         "-i",
         "samples/Fix16Test/",
         "-c64",
+        "-d",
+        "__TEST__",
+        "1",
         "-debug"
       ],
       "stopAtEntry": false,
@@ -34,6 +37,9 @@
         "-i",
         "samples/Fix16Test/",
         "-c64",
+        "-d",
+        "__TEST__",
+        "1",
         "-run"
       ],
       "stopAtEntry": false,
