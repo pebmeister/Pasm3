@@ -34,4 +34,20 @@ InitConfig
         stx     ROT_Z_ANGLE_
         inx
         stx     ROT_Z_ANGLE
+        
+        lda     Sx
+        sta     SCALE_X_
+        inx
+        sta     SCALE_X 
+
+        lda     Sy
+        sta     SCALE_Y_
+        inx
+        sta     SCALE_Y 
+
+        lda     Sz
+        sta     SCALE_Z_
+        inx
+        sta     SCALE_Z
+
         rts

@@ -10,7 +10,9 @@
     .inc "page.asm"
     .inc "Print.asm"
     .inc "rot.asm"
+    .inc "scale.asm"
     .inc "sin.asm"
+    .inc "TransformMat.asm"
     .inc "trig.asm"
     
     .ifdef __TEST__
