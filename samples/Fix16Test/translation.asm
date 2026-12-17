@@ -37,7 +37,6 @@ BUILD_TRANSLATION:
 
             rts                     ; Nothing changed
 
-
 @BuildMatrix:
             ;------------------------------------
             ; Update cached values
@@ -132,6 +131,10 @@ BUILD_TRANSLATION:
             inx
             cpx     #4
             bne     @SetTransZ
+
+            ; Set flag so we have a new TRANSLATION_MATRIX
+            lda     #$01
+            sta     CREATE_TRANSFORM_MATRIX@Translation_Flag
 
             rts
 

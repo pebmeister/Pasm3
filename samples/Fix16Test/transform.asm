@@ -1,44 +1,75 @@
 
 CREATE_TRANSFORM_MATRIX:
+            lda     #$00
+            sta     @ROT_Scale_Flag
+            sta     @Transform_Flag
+            sta     @Translation_Flag
+
             jsr     BUILD_ROTATION_MATRIX
             jsr     BUILD_SCALE_MATRIX
             jsr     BUILD_TRANSLATION
+
+            lda     @ROT_SCALE_Flag
+            bne     @BUILD_TRANSFORM_MAT
+
+            ; MAT4_A_PTR = ROT_MATRIX
+            lda     #<ROT_MATRIX
+            sta     MAT4_A_PTR
+            lda     #>ROT_MATRIX
+            sta     MAT4_A_PTR + 1
+
+            ; MAT4_B_PTR = SCALING_MATRIX
+            lda     #<SCALING_MATRIX
+            sta     MAT4_B_PTR
+            lda     #>SCALING_MATRIX
+            sta     MAT4_B_PTR + 1
+
+            ; MAT4_C_PTR = @ROT_SCALE_MATRIX
+            lda     #<@ROT_SCALE_MATRIX
+            sta     MAT4_C_PTR
+            lda     #>@ROT_SCALE_MATRIX
+            sta     MAT4_C_PTR + 1
+
+            ; @ROT_SCALE_MATRIX = ROT_MATRIX * SCALING_MATRIX
+            jsr     MAT4_MUL
+
+            ;  set flag so we build Transform maxtrix
+            lda     #02
+            sta     @Translation_Flag
+
+@BUILD_TRANSFORM_MAT
+            lda     @Translation_Flag
+            beq     @Done
+
+            ; MAT4_A_PTR = TRANSLATION_MATRIX
+            lda     #<TRANSLATION_MATRIX
+            sta     MAT4_A_PTR
+            lda     #>TRANSLATION_MATRIX
+            sta     MAT4_A_PTR + 1
+
+            ; MAT4_B_PTR = @ROT_SCALE_MATRIX
+            lda     #<@ROT_SCALE_MATRIX
+            sta     MAT4_B_PTR
+            lda     #>@ROT_SCALE_MATRIX
+            sta     MAT4_B_PTR + 1
+
+            ; MAT4_C_PTR = TRANSFORM_MATRIX
+            lda     #<TRANSFORM_MATRIX
+            sta     MAT4_C_PTR
+            lda     #>TRANSFORM_MATRIX
+            sta     MAT4_C_PTR + 1
+
+            ; TRANSFORM_MATRIX = TRANSLATION_MATRIX * @ROT_SCALE_MATRIX
+            jsr     MAT4_MUL
+
+            lda     #$01
+            sta     @Transform_Flag
+@Done
             rts
 
-;//============================================================================
-;// CREATE_TRANSFORM_MATRIX
-;//
-;// Rotation order:
-;//   Rz * Ry * Rx
-;//
-;// Complete transform:
-;//   Translation * Rotation * Scale
-;//
-;// A vertex therefore experiences:
-;//   Scale -> X rotation -> Y rotation -> Z rotation -> Translation
-;//============================================================================
-;
-;static Matrix4 CREATE_TRANSFORM_MATRIX(
-;    const TransformConfig& config)
-;{
-;    const Matrix4 ROT_X = ROTATION_X(config.rx);
-;    const Matrix4 ROT_Y = ROTATION_Y(config.ry);
-;    const Matrix4 ROT_Z = ROTATION_Z(config.rz);
-;
-;    const Matrix4 ROT_YX = MAT4_MUL(ROT_Y, ROT_X);
-;    const Matrix4 ROTATION = MAT4_MUL(ROT_Z, ROT_YX);
-;
-;    const Matrix4 SCALE = CREATE_SCALE_MATRIX(
-;        config.sx,
-;        config.sy,
-;        config.sz);
-;
-;    const Matrix4 TRANSLATION = CREATE_TRANSLATION_MATRIX(
-;        config.tx,
-;        config.ty,
-;        config.tz);
-;
-;    const Matrix4 ROT_SCALE = MAT4_MUL(ROTATION, SCALE);
-;
-;    return MAT4_MUL(TRANSLATION, ROT_SCALE);
-;}
+@ROT_SCALE_Flag     .byte   0
+@Translation_Flag   .byte   0
+@Transform_Flag     .byte   0
+
+@ROT_SCALE_MATRIX   .ds     64
+TRANSFORM_MATRIX    .ds     64

@@ -15,7 +15,7 @@ Loop:
                 jsr     Test_VEC3_MAT4_MUL
                 jsr     Test_ROTATION_X
                 jsr     Test_ROTATION_Y
-                jsr     Test_ROTATION_Z        
+                jsr     Test_ROTATION_Z
                 jsr     Test_CONFIG
             .endif
 

@@ -128,6 +128,10 @@ BUILD_SCALE_MATRIX:
             lda     #$00
             sta     SCALING_MATRIX + 63
 
+            ; Set flag so we have a new SCALING_MATRIX
+            lda     #$02
+            sta     CREATE_TRANSFORM_MATRIX@ROT_SCALE_Flag
+
             rts
 
 ;============================================================================

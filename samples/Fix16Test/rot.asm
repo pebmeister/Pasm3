@@ -324,6 +324,10 @@ BUILD_ROTATION_MATRIX:
             ; ROT_MATRIX = ROT_ZY_MATRIX * ROT_X_MATRIX
             jsr     MAT4_MUL
 
+            ; Set flag so we have a new ROT_MATRIX
+            lda     #$01
+            sta     CREATE_TRANSFORM_MATRIX@ROT_SCALE_Flag
+            
 @Done_Rotation:
             rts
 

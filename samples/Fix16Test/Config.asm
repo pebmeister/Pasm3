@@ -42,7 +42,7 @@ InitConfig:
         ldy     #$00
 @Loop
         ; Scale X
-        lda     Sx,y
+        lda     Sx, y
         sta     SCALE_X, y
         tax        
         inx
@@ -50,7 +50,7 @@ InitConfig:
         sta     SCALE_X_, y 
 
         ; Scale Y
-        lda     Sy,y
+        lda     Sy, y
         sta     SCALE_Y, y
         tax        
         inx
@@ -58,36 +58,36 @@ InitConfig:
         sta     SCALE_Y_, y 
 
         ; Scale Z
-        lda     Sz,y
+        lda     Sz, y
         sta     SCALE_Z, y
         tax        
         inx
         txa
-        sta     SCALE_Y_, y 
+        sta     SCALE_Z_, y
 
         ; Trans X
-        lda     Tx,y
+        lda     Tx, y
         sta     TRANS_X, y
         tax        
         inx
         txa
-        sta     TRANS_X_, y 
+        sta     TRANS_X_, y
 
         ; Trans Y
-        lda     Ty,y
+        lda     Ty, y
         sta     TRANS_Y, y
         tax        
         inx
         txa
-        sta     TRANS_Y_, y 
+        sta     TRANS_Y_, y
 
         ; Trans Z
-        lda     Tz,y
+        lda     Tz, y
         sta     TRANS_Z, y
         tax        
         inx
         txa
-        sta     TRANS_Y_, y 
+        sta     TRANS_Z_, y
 
         iny
         cpy     #$04
