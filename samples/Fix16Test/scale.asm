@@ -3,9 +3,9 @@
 ; BUILD SCALE MATRIX
 ;
 ; Inputs:
-;       SCALE_X_     signed 16.16
-;       SCALE_Y_     signed 16.16
-;       SCALE_Z_     signed 16.16
+;       SCALE_X     signed 16.16
+;       SCALE_Y     signed 16.16
+;       SCALE_Z     signed 16.16
 ;
 ; Output:
 ;       SCALING_MATRIX
@@ -72,30 +72,16 @@ BUILD_SCALE_MATRIX:
             ;------------------------------------
             ldy     #$00
 
-@CacheScaleX:
-            lda     SCALE_X_, y
-            sta     SCALE_X, y
+@CacheScale:
+            lda     SCALE_X, y
+            sta     SCALE_X_, y            
+            lda     SCALE_Y, y
+            sta     SCALE_Y_, y            
+            lda     SCALE_Z, y
+            sta     SCALE_Z_, y            
             iny
             cpy     #4
-            bne     @CacheScaleX
-
-            ldy     #$00
-
-@CacheScaleY:
-            lda     SCALE_Y_, y
-            sta     SCALE_Y, y
-            iny
-            cpy     #4
-            bne     @CacheScaleY
-
-            ldy     #$00
-
-@CacheScaleZ:
-            lda     SCALE_Z_, y
-            sta     SCALE_Z, y
-            iny
-            cpy     #4
-            bne     @CacheScaleZ
+            bne     @CacheScale
 
             ;------------------------------------
             ; Clear scaling matrix (64 bytes)

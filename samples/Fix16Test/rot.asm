@@ -219,12 +219,12 @@ BUILD_ROTATION_MATRIX:
             ;------------------------------------
             ; Check X rotation
             ;------------------------------------
-            lda     ROT_X_ANGLE_
-            cmp     ROT_X_ANGLE
+            lda     ROT_X_ANGLE
+            cmp     ROT_X_ANGLE_
             beq     @RotY
 
             ; Rotate X
-            sta     ROT_X_ANGLE
+            sta     ROT_X_ANGLE_
             jsr     ROTATION_X
 
             lda     @RotFlags
@@ -235,12 +235,12 @@ BUILD_ROTATION_MATRIX:
             ;------------------------------------
             ; Check Y rotation
             ;------------------------------------
-            lda     ROT_Y_ANGLE_
-            cmp     ROT_Y_ANGLE
+            lda     ROT_Y_ANGLE
+            cmp     ROT_Y_ANGLE_
             beq     @RotZ
 
             ; Rotate Y
-            sta     ROT_Y_ANGLE
+            sta     ROT_Y_ANGLE_
             jsr     ROTATION_Y
 
             lda     @RotFlags
@@ -251,12 +251,12 @@ BUILD_ROTATION_MATRIX:
             ;------------------------------------
             ; Check Z rotation
             ;------------------------------------
-            lda     ROT_Z_ANGLE_
-            cmp     ROT_Z_ANGLE
+            lda     ROT_Z_ANGLE
+            cmp     ROT_Z_ANGLE_
             beq     @Create_Rot_ZY
 
             ; Rotate Z
-            sta     ROT_Z_ANGLE
+            sta     ROT_Z_ANGLE_
             jsr     ROTATION_Z
 
             lda     @RotFlags

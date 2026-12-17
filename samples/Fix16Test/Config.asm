@@ -21,33 +21,33 @@
 ; calculate the initial matrices  
 InitConfig
         ldx     Rx
-        stx     ROT_X_ANGLE_
-        inx
         stx     ROT_X_ANGLE
+        inx
+        stx     ROT_X_ANGLE_
 
         ldx     Ry
-        stx     ROT_Y_ANGLE_
-        inx
         stx     ROT_Y_ANGLE
+        inx
+        stx     ROT_Y_ANGLE_
 
         ldx     Rz
-        stx     ROT_Z_ANGLE_
-        inx
         stx     ROT_Z_ANGLE
+        inx
+        stx     ROT_Z_ANGLE_
         
         lda     Sx
-        sta     SCALE_X_
+        sta     SCALE_X
         inx
-        sta     SCALE_X 
+        sta     SCALE_X_ 
 
         lda     Sy
-        sta     SCALE_Y_
+        sta     SCALE_Y
         inx
-        sta     SCALE_Y 
+        sta     SCALE_Y_ 
 
         lda     Sz
-        sta     SCALE_Z_
-        inx
         sta     SCALE_Z
+        inx
+        sta     SCALE_Z_
 
         rts
