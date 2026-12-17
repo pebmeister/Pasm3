@@ -331,9 +331,7 @@ BUILD_ROTATION_MATRIX:
 ; ROTATION MATRIX WORKING STORAGE
 ;============================================================================
 
-@RotFlags:
-            .byte   0
-
+@RotFlags:      .byte   0
 
 ROT_X_ANGLE     .byte   0
 ROT_Y_ANGLE     .byte   0

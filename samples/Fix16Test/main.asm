@@ -1,11 +1,7 @@
 
             .basic_hdr
 
-            lda     #$36
-            sta     1
-
-            jsr     InitConfig
-            jsr     InitializeCubeModel
+            jsr     Init
             
 Loop:
             .ifdef __TEST__
@@ -23,6 +19,7 @@ Loop:
                 jsr     Test_CONFIG
             .endif
 
+            inc     Border
             jmp     Loop
 
 GetKey:
@@ -33,3 +30,11 @@ GetKey:
 FIX16_A:      .word   0, 0
 FIX16_B:      .word   0, 0
 FIX16_C:      .word   0, 0
+
+Init:
+            lda     #$36
+            sta     1
+
+            jsr     InitConfig
+            jsr     InitializeCubeModel
+            rts

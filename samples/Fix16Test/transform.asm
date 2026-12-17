@@ -2,6 +2,7 @@
 CREATE_TRANSFORM_MATRIX:
             jsr     BUILD_ROTATION_MATRIX
             jsr     BUILD_SCALE_MATRIX
+            jsr     BUILD_TRANSLATION
             rts
 
 ;//============================================================================

@@ -4,21 +4,25 @@
         Near_Plane          .word $0000, $0001    ; 1
         Far_Plane           .word $0000, $0064    ; 100
 
+        Rx                  .byte $00             ; 0
+        Ry                  .byte $00             ; 0   
+        Rz                  .byte $00             ; 0
+
         Tx                  .word $0000, $0000    ; 0
         Ty                  .word $0000, $0000    ; 0
         Tz                  .word $0000, $0007    ; 7
-
-        Rx                  .word $0000, $0000    ; 0
-        Ry                  .word $0000, $0000    ; 0   
-        Rz                  .word $0000, $0000    ; 0
 
         Sx                  .word $0000, $0001    ; 1
         Sy                  .word $0000, $0001    ; 1   
         Sz                  .word $0000, $0001    ; 1
 
-; initialize. 
+;----------------------------------------------------
+; InitConfig
+;
 ; make intial values not match so it will 
 ; calculate the initial matrices  
+;----------------------------------------------------
+
 InitConfig:
         ldx     Rx
         stx     ROT_X_ANGLE
@@ -35,19 +39,57 @@ InitConfig:
         inx
         stx     ROT_Z_ANGLE_
         
-        lda     Sx
-        sta     SCALE_X
+        ldy     #$00
+@Loop
+        ; Scale X
+        lda     Sx,y
+        sta     SCALE_X, y
+        tax        
         inx
-        sta     SCALE_X_ 
+        txa
+        sta     SCALE_X_, y 
 
-        lda     Sy
-        sta     SCALE_Y
+        ; Scale Y
+        lda     Sy,y
+        sta     SCALE_Y, y
+        tax        
         inx
-        sta     SCALE_Y_ 
+        txa
+        sta     SCALE_Y_, y 
 
-        lda     Sz
-        sta     SCALE_Z
+        ; Scale Z
+        lda     Sz,y
+        sta     SCALE_Z, y
+        tax        
         inx
-        sta     SCALE_Z_
+        txa
+        sta     SCALE_Y_, y 
 
+        ; Trans X
+        lda     Tx,y
+        sta     TRANS_X, y
+        tax        
+        inx
+        txa
+        sta     TRANS_X_, y 
+
+        ; Trans Y
+        lda     Ty,y
+        sta     TRANS_Y, y
+        tax        
+        inx
+        txa
+        sta     TRANS_Y_, y 
+
+        ; Trans Z
+        lda     Tz,y
+        sta     TRANS_Z, y
+        tax        
+        inx
+        txa
+        sta     TRANS_Y_, y 
+
+        iny
+        cpy     #$04
+        bne     @Loop
         rts

@@ -26,39 +26,22 @@ BUILD_SCALE_MATRIX:
             ;------------------------------------
             ldy     #$00
 
-@CheckScaleX:
+@CheckScale:
             lda     SCALE_X, y
             cmp     SCALE_X_, y
             bne     @BuildMatrix
-            iny
-            cpy     #4
-            bne     @CheckScaleX
 
-            ;------------------------------------
-            ; Compare SCALE_Y
-            ;------------------------------------
-            ldy     #$00
-
-@CheckScaleY:
             lda     SCALE_Y, y
             cmp     SCALE_Y_, y
             bne     @BuildMatrix
-            iny
-            cpy     #4
-            bne     @CheckScaleY
 
-            ;------------------------------------
-            ; Compare SCALEZ
-            ;------------------------------------
-            ldy     #$00
-
-@CheckScaleZ:
             lda     SCALE_Z, y
             cmp     SCALE_Z_, y
             bne     @BuildMatrix
+
             iny
             cpy     #4
-            bne     @CheckScaleZ
+            bne     @CheckScale
 
             ;------------------------------------
             ; Nothing changed
