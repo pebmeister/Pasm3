@@ -1,4 +1,72 @@
 
+;============================================================================
+; CREATE TRANSFORM MATRIX
+;
+; Builds the final 4x4 transformation matrix using:
+;
+;       TRANSFORM_MATRIX = TRANSLATION_MATRIX * ROT_SCALE_MATRIX
+;
+;       ROT_SCALE_MATRIX = ROT_MATRIX * SCALING_MATRIX
+;
+; Matrix multiplication is only performed when the corresponding input
+; matrices have changed. This avoids rebuilding matrices unnecessarily.
+;
+; Dirty flags:
+;
+;       @ROT_SCALE_Flag
+;           Indicates that ROT_MATRIX and/or SCALING_MATRIX have changed.
+;
+;           Set by:
+;               BUILD_ROTATION_MATRIX
+;               BUILD_SCALE_MATRIX
+;
+;           When non-zero:
+;               ROT_SCALE_MATRIX is rebuilt.
+;               @Translation_Flag is also set to indicate that the final
+;               TRANSFORM_MATRIX must be rebuilt.
+;
+;       @Translation_Flag
+;           Indicates that TRANSLATION_MATRIX has changed, or that
+;           ROT_SCALE_MATRIX has been rebuilt.
+;
+;           Set by:
+;               BUILD_TRANSLATION
+;               CREATE_TRANSFORM_MATRIX (when ROT_SCALE_MATRIX is rebuilt)
+;
+;           When non-zero:
+;               TRANSFORM_MATRIX is rebuilt.
+;
+;       @Transform_Flag
+;           Output flag indicating whether TRANSFORM_MATRIX was rebuilt
+;           during this call.
+;
+;           Cleared at the start of the routine.
+;           Set to 1 after the final MAT4_MUL completes.
+;
+;           The caller can use this flag to determine whether the
+;           transformation matrix contains new data.
+;
+; Processing:
+;
+;       1. Clear all dirty/output flags.
+;       2. Check and rebuild the rotation matrix if necessary.
+;       3. Check and rebuild the scaling matrix if necessary.
+;       4. Check and rebuild the translation matrix if necessary.
+;       5. Rebuild ROT_SCALE_MATRIX only when rotation or scale changed.
+;       6. Rebuild TRANSFORM_MATRIX only when translation or ROT_SCALE
+;          changed.
+;
+; Inputs:
+;       Rotation, scale and translation parameters used by the
+;       individual matrix-building routines.
+;
+; Outputs:
+;       ROT_SCALE_MATRIX
+;       TRANSFORM_MATRIX
+;       @Transform_Flag
+;
+;============================================================================
+
 CREATE_TRANSFORM_MATRIX:
             lda     #$00
             sta     @ROT_Scale_Flag
@@ -10,7 +78,7 @@ CREATE_TRANSFORM_MATRIX:
             jsr     BUILD_TRANSLATION
 
             lda     @ROT_SCALE_Flag
-            bne     @BUILD_TRANSFORM_MAT
+            beq     @BUILD_TRANSFORM_MAT
 
             ; MAT4_A_PTR = ROT_MATRIX
             lda     #<ROT_MATRIX
@@ -67,7 +135,7 @@ CREATE_TRANSFORM_MATRIX:
 @Done
             rts
 
-@ROT_SCALE_Flag     .byte   0
+@ROT_Scale_Flag     .byte   0
 @Translation_Flag   .byte   0
 @Transform_Flag     .byte   0
 

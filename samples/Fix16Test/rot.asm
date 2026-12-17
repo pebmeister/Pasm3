@@ -326,8 +326,8 @@ BUILD_ROTATION_MATRIX:
 
             ; Set flag so we have a new ROT_MATRIX
             lda     #$01
-            sta     CREATE_TRANSFORM_MATRIX@ROT_SCALE_Flag
-            
+            sta     CREATE_TRANSFORM_MATRIX@ROT_Scale_Flag
+
 @Done_Rotation:
             rts
 
