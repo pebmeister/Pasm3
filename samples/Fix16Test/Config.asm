@@ -19,7 +19,7 @@
 ; initialize. 
 ; make intial values not match so it will 
 ; calculate the initial matrices  
-InitConfig
+InitConfig:
         ldx     Rx
         stx     ROT_X_ANGLE
         inx
