@@ -29,4 +29,5 @@
         .inc "rotztest.asm"
         .inc "testconfig.asm"
         .inc "testmodel.asm"
+        .inc "testtransform.asm"
     .endif
