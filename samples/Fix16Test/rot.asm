@@ -236,6 +236,7 @@ NEG_ROT_SINE
 ;       ROTATION_MATRIX = ROT_Z * ROT_Y * ROT_X
 ;
 ; Flags:
+;       RotFlags bit flags
 ;       $01 = X changed
 ;       $02 = Y changed
 ;       $04 = Z changed

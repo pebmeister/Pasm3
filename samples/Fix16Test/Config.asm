@@ -19,8 +19,7 @@
 ;----------------------------------------------------
 ; InitConfig
 ;
-; make intial values not match so it will 
-; calculate the initial matrices  
+; Set intial values and invalidate cache
 ;----------------------------------------------------
 
 InitConfig:

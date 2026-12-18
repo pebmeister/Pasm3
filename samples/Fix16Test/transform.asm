@@ -77,6 +77,7 @@ CREATE_TRANSFORM_MATRIX:
             jsr     BUILD_SCALE_MATRIX
             jsr     BUILD_TRANSLATION
 
+            ; check if ROT_MATRIX or SCALING_MATRIX changed
             lda     @ROT_SCALE_Flag
             beq     @BUILD_TRANSFORM_MAT
 
@@ -106,6 +107,7 @@ CREATE_TRANSFORM_MATRIX:
             sta     @Translation_Flag
 
 @BUILD_TRANSFORM_MAT
+            ; check if TRANSLATION_MATRIX or @ROT_SCALE_MATRIX changed
             lda     @Translation_Flag
             beq     @Done
 
