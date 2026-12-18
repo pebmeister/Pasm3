@@ -55,6 +55,15 @@
 ; ROT_X_ANGLE (0..255)
 ;********************************************
 ROTATION_X
+            lda     ROT_X_ANGLE
+            cmp     ROT_X_ANGLE_
+            beq     @Exit
+            sta     ROT_X_ANGLE_
+
+            lda     BUILD_ROTATION_MATRIX@RotFlags
+            ora     #$01
+            sta     BUILD_ROTATION_MATRIX@RotFlags
+
             GET_SINE ROT_X_ANGLE, ROT_SINE
             GET_COSINE ROT_X_ANGLE, ROT_COSINE
             jsr     NEG_ROT_SINE
@@ -89,6 +98,7 @@ ROTATION_X
             inx
             cpx     #4
             bne     @CopyXVals
+@Exit            
             rts
                         
 ;********************************************
@@ -97,6 +107,15 @@ ROTATION_X
 ; ROT_Y_ANGLE (0..255)
 ;********************************************
 ROTATION_Y
+            lda     ROT_Y_ANGLE
+            cmp     ROT_Y_ANGLE_
+            beq     @Exit
+            sta     ROT_Y_ANGLE_
+
+            lda     BUILD_ROTATION_MATRIX@RotFlags
+            ora     #$02
+            sta     BUILD_ROTATION_MATRIX@RotFlags
+
             GET_SINE ROT_Y_ANGLE, ROT_SINE
             GET_COSINE ROT_Y_ANGLE, ROT_COSINE
             jsr     NEG_ROT_SINE
@@ -131,6 +150,7 @@ ROTATION_Y
             inx
             cpx     #4
             bne     @CopyYVals
+@Exit
             rts
             
 ;********************************************
@@ -139,6 +159,15 @@ ROTATION_Y
 ; ROT_Z_ANGLE (0..255)
 ;********************************************
 ROTATION_Z
+            lda     ROT_Z_ANGLE
+            cmp     ROT_Z_ANGLE_
+            beq     @Exit
+            sta     ROT_Z_ANGLE_
+
+            lda     BUILD_ROTATION_MATRIX@RotFlags
+            ora     #$04
+            sta     BUILD_ROTATION_MATRIX@RotFlags
+
             GET_SINE ROT_Z_ANGLE, ROT_SINE
             GET_COSINE ROT_Z_ANGLE, ROT_COSINE
             jsr     NEG_ROT_SINE
@@ -173,6 +202,7 @@ ROTATION_Z
             inx
             cpx     #4
             bne     @CopyZVals
+@Exit
             rts
           
  ;********************************************
@@ -216,54 +246,14 @@ BUILD_ROTATION_MATRIX:
             lda     #$00
             sta     @RotFlags
 
-            ;------------------------------------
-            ; Check X rotation
-            ;------------------------------------
-            lda     ROT_X_ANGLE
-            cmp     ROT_X_ANGLE_
-            beq     @RotY
-
             ; Rotate X
-            sta     ROT_X_ANGLE_
             jsr     ROTATION_X
 
-            lda     @RotFlags
-            ora     #$01
-            sta     @RotFlags
-
-@RotY:
-            ;------------------------------------
-            ; Check Y rotation
-            ;------------------------------------
-            lda     ROT_Y_ANGLE
-            cmp     ROT_Y_ANGLE_
-            beq     @RotZ
-
             ; Rotate Y
-            sta     ROT_Y_ANGLE_
             jsr     ROTATION_Y
 
-            lda     @RotFlags
-            ora     #$02
-            sta     @RotFlags
-
-@RotZ:
-            ;------------------------------------
-            ; Check Z rotation
-            ;------------------------------------
-            lda     ROT_Z_ANGLE
-            cmp     ROT_Z_ANGLE_
-            beq     @Create_Rot_ZY
-
             ; Rotate Z
-            sta     ROT_Z_ANGLE_
             jsr     ROTATION_Z
-
-            lda     @RotFlags
-            ora     #$04
-            sta     @RotFlags
-
-@Create_Rot_ZY:
 
             ;------------------------------------
             ; Rebuild ZY if Y or Z changed

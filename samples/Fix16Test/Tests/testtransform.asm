@@ -1,8 +1,10 @@
+
 Test_TRANSFORM_MATRIX:
+            jsr     CREATE_TRANSFORM_MATRIX
 
             lda     #<TRANSFORM_MATRIX
             sta     TMP
-            lda     #>TRANSFORM_MATRIX + 1
+            lda     #>TRANSFORM_MATRIX
             sta     TMP + 1
  
             lda     TMP
@@ -25,16 +27,16 @@ Test_TRANSFORM_MATRIX:
             SV TR32
             SV TR33
 
-            lda     #<Test_MAT4_MUL_PG
+            lda     #<Test_TRANSFORM_MATRIX_PG
             sta     TXPTR
-            lda     #>Test_MAT4_MUL_PG
+            lda     #>Test_TRANSFORM_MATRIX_PG
             sta     TXPTR + 1
             jsr     DisplayPage
             
             jsr     GetKey
             rts
 
-Test_MAT4_MUL_PG:
+Test_TRANSFORM_MATRIX_PG:
             .byte   BRD_C, COLOR_GREEN
             .byte   SCR_C, COLOR_BLUE
             .byte   CLS
