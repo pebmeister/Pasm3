@@ -16,6 +16,10 @@
         Sy                  .word $0000, $0001    ; 1   
         Sz                  .word $0000, $0001    ; 1
 
+; Active projection configuration
+NEAR                .ds 4
+FAR                 .ds 4
+
 ;----------------------------------------------------
 ; InitConfig
 ;
@@ -88,6 +92,13 @@ InitConfig:
         txa
         sta     TRANS_Z_, y
 
+
+        lda     Near_Plane, y
+        sta     NEAR, y
+        
+        lda     Far_Plane, y
+        sta     FAR, y
+        
         iny
         cpy     #$04
         bne     @Loop

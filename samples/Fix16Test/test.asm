@@ -9,6 +9,7 @@
     .inc "model.asm"
     .inc "page.asm"
     .inc "print.asm"
+    .inc "project.asm"
     .inc "rot.asm"
     .inc "scale.asm"
     .inc "sin.asm"

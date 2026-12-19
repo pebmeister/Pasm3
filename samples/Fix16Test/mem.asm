@@ -1,54 +1,166 @@
-            PG_ZERO_START       = 5
+        SV_PC   = *
+;============================================================================
+; ZERO PAGE
+;============================================================================
 
-            FIX16_A_PTR         = PG_ZERO_START
-            FIX16_B_PTR         = FIX16_A_PTR + 2       ; Fix16.asm
-            FIX16_RESULT_PTR    = FIX16_B_PTR + 2       ; Fix16.asm
-            FIX16_WORK_A        = FIX16_RESULT_PTR + 2  ; Fix16.asm  
-            FIX16_WORK_B        = FIX16_WORK_A + 4      ; Fix16.asm
-            FIX16_SIGN          = FIX16_WORK_B + 4      ; Fix16.asm
-            FIX16_WORK_RESULT   = FIX16_SIGN + 1        ; Fix16.asm
+        * = $0005
 
-            ;  Div will reuse work registers for the remainder of the division operation
-            DIV_REM             = FIX16_WORK_A          ; Fix16.asm
-            DIV_QUOT            = DIV_REM + 5           ; Fix16.asm
-            ; This must be less than FIX16_WORK_RESULT + 4
+;----------------------------------------------------------------------------
+; FIX16.asm
+;----------------------------------------------------------------------------
 
-            MAT4_A_PTR          = FIX16_WORK_RESULT + 4 ; Mat4.asm
-            MAT4_B_PTR          = MAT4_A_PTR + 2        ; Mat4.asm
-            MAT4_C_PTR          = MAT4_B_PTR + 2        ; Mat4.asm
-            MAT_APTR            = MAT4_C_PTR + 2        ; Mat4.asm
-            MAT_BPTR            = MAT_APTR + 2          ; Mat4.asm
-            MAT_CPTR            = MAT_BPTR + 2          ; Mat4.asm
-            MAT_AROW            = MAT_CPTR + 2          ; Mat4.asm
-            MAT_BCOL            = MAT_AROW + 2          ; Mat4.asm  
-            MAT_ROW             = MAT_BCOL + 2          ; Mat4.asm   
-            MAT_COL             = MAT_ROW + 2           ; Mat4.asm
-            MAT_ACCUM           = MAT_COL + 2           ; Mat4.asm
-            MAT_K               = MAT_ACCUM + 4         ; Mat4.asm
-            MAT_PRODUCT         = MAT_K + 1             ; Mat4.asm
-            VEC3_ROW_PTR        = MAT_PRODUCT + 4       ; Mat4.asm
-            VEC3_SRC_PTR        = VEC3_ROW_PTR + 2      ; Mat4.asm
-            VEC3_DST_PTR        = VEC3_SRC_PTR + 2      ; Mat4.asm
-            VEC3_OUT_PTR        = VEC3_DST_PTR + 2      ; Mat4.asm
-            VEC3_IN_PTR         = VEC3_OUT_PTR + 2      ; Mat4.asm
-            STR_PTR             = VEC3_IN_PTR + 2       ; Print.asm
+FIX16_A_PTR:
+        .ds     2
 
-            MODEL_PTR           = STR_PTR + 2           ; Model.asm  
+FIX16_B_PTR:
+        .ds     2
 
-            TXPTR               = MODEL_PTR + 2         ; General use 
-            TEMP16              = TXPTR + 2             ; General use
-            TMP                 = TEMP16 + 2            ; General use
-            FIXPTR              = TMP + 2               ; General use
-            LOC                 = FIXPTR + 2            ; General use
+FIX16_RESULT_PTR:
+        .ds     2
 
+;----------------------------------------------------------------------------
+; FIX16 working storage
+;----------------------------------------------------------------------------
 
-            .ifdef __TEST__
-                FIX_EXPECTED_RESULT_PTR  = LOC + 2
-                MAT4_EXP_PTR             = FIX_EXPECTED_RESULT_PTR + 2  
-                VEC3_EXP_PTR             = MAT4_EXP_PTR + 2        
-                MD_EXP_PTR               = VEC3_EXP_PTR + 2    
-            .endif
+DIV_REM:
+FIX16_WORK_A:
+        .ds     4
 
+FIX16_WORK_B:
+        .ds     1
+
+DIV_QUOT:
+        .ds     3
+
+FIX16_SIGN:
+        .ds     1
+
+FIX16_WORK_RESULT:
+        .ds     4
+
+;----------------------------------------------------------------------------
+; Mat4.asm
+;----------------------------------------------------------------------------
+
+MAT4_A_PTR:
+        .ds     2
+
+MAT4_B_PTR:
+        .ds     2
+
+MAT4_C_PTR:
+        .ds     2
+
+MAT_APTR:
+        .ds     2
+
+MAT_BPTR:
+        .ds     2
+
+MAT_CPTR:
+        .ds     2
+
+MAT_AROW:
+        .ds     2
+
+MAT_BCOL:
+        .ds     2
+
+MAT_ROW:
+        .ds     2
+
+MAT_COL:
+        .ds     2
+
+MAT_ACCUM:
+        .ds     4
+
+MAT_K:
+        .ds     1
+
+MAT_PRODUCT:
+        .ds     4
+
+VEC3_ROW_PTR:
+        .ds     2
+
+VEC3_SRC_PTR:
+        .ds     2
+
+VEC3_DST_PTR:
+        .ds     2
+
+VEC3_OUT_PTR:
+        .ds     2
+
+VEC3_IN_PTR:
+        .ds     2
+
+;----------------------------------------------------------------------------
+; Print.asm
+;----------------------------------------------------------------------------
+
+STR_PTR:
+        .ds     2
+
+;----------------------------------------------------------------------------
+; Model.asm
+;----------------------------------------------------------------------------
+
+MODEL_PTR:
+        .ds     2
+
+;----------------------------------------------------------------------------
+; General use
+;----------------------------------------------------------------------------
+
+TXPTR:
+        .ds     2
+
+TEMP16:
+        .ds     2
+
+TMP:
+        .ds     2
+
+FIXPTR:
+        .ds     2
+
+LOC:
+        .ds     2
+
+;----------------------------------------------------------------------------
+; Projection
+;----------------------------------------------------------------------------
+
+PROJECT_VERTEX_PTR:
+        .ds     2
+
+PROJECT_VERTEX_COUNT:
+        .ds     1
+
+;----------------------------------------------------------------------------
+; Test variables
+;----------------------------------------------------------------------------
+
+        .ifdef __TEST__
+
+FIX_EXPECTED_RESULT_PTR:
+        .ds     2
+
+MAT4_EXP_PTR:
+        .ds     2
+
+VEC3_EXP_PTR:
+        .ds     2
+
+MD_EXP_PTR:
+        .ds     2
+
+        .endif
+
+        * = SV_PC
+        
 ; ============================================
 ; C64 VIC-II COLOR EQUATES
 ; ============================================

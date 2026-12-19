@@ -490,3 +490,93 @@ FIX16_DIV:
 @DIV_SIGN         .ds 1
 @DIV_CARRY        .ds 1
 
+;============================================================================
+; FIX16_CMP
+;
+; Signed 16.16 comparison
+;
+; Inputs:
+;       FIX16_A_PTR -> Value A
+;       FIX16_B_PTR -> Value B
+;
+; Output:
+;       C = 1  A >= B
+;       C = 0  A < B
+;
+; Preserves both source values.
+; Clobbers A and Y.
+;============================================================================
+
+FIX16_CMP:
+        ldy     #3
+
+        lda     (FIX16_A_PTR),y
+        eor     (FIX16_B_PTR),y
+        bmi     @DifferentSigns
+
+        ; Same sign: compare from most significant byte.
+        lda     (FIX16_A_PTR),y
+        cmp     (FIX16_B_PTR),y
+        bne     @Done
+
+        dey
+@Compare:
+        lda     (FIX16_A_PTR),y
+        cmp     (FIX16_B_PTR),y
+        bne     @Done
+
+        dey
+        bpl     @Compare
+
+        ; Values are equal.
+        sec
+        rts
+
+@DifferentSigns:
+        ; A negative and B positive -> A < B.
+        ; A positive and B negative -> A > B.
+        lda     (FIX16_A_PTR),y
+        bmi     @Less
+
+        sec
+        rts
+
+@Less:
+        clc
+
+@Done:
+        rts
+    
+;============================================================================
+; FIX16_DIV2
+;
+; Divide signed 16.16 value by 2.
+;
+; Input:
+;       FIX16_A_PTR -> value
+;
+; Output:
+;       Value divided by 2 in place.
+;
+; Clobbers:
+;       A, Y
+;============================================================================
+
+FIX16_DIV2:
+        ldy     #3
+        lda     (FIX16_A_PTR),y
+        cmp     #$80             ; Determine sign
+        ror     a
+        sta     (FIX16_A_PTR),y
+
+        dey
+@Shift:
+        lda     (FIX16_A_PTR),y
+        ror     a
+        sta     (FIX16_A_PTR),y
+
+        dey
+        bpl     @Shift
+
+        rts
+
