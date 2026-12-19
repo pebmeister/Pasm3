@@ -159,3 +159,18 @@ PROJECT_DEPTH_CLIP:
 @Complete:
         sec
         rts
+
+PROJECTED_VERTICES:
+        .ds     MAX_MODEL_VERTICES * 8
+;----------------------------------------------------------------------------
+; Projection working storage
+;----------------------------------------------------------------------------
+
+PROJECT_TEMP:
+        .ds     4
+
+HALF_WIDTH:
+        .ds     4
+
+HALF_HEIGHT:
+        .ds     4

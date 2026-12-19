@@ -42,7 +42,7 @@ Test_TRANSFORM_MATRIX_PG:
             .byte   CLS
 
             .byte   CLS
-            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "TRANSFORM MATRIX", KEY_REVERSE_OFF, KEY_YELLOW, 0
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "TRANSFORM MATRIX", KEY_REVERSE_OFF, KEY_WHITE, 0
             .byte   NEXTROW
 
             .byte   FIX16

@@ -78,6 +78,7 @@ Test_ROTATION_Z:
             jmp     @Test_ROT_Z_LOOP
 
 @Exit
+            jsr     GetKey
             rts
 
 ;============================================================================
@@ -146,7 +147,6 @@ Display_ROTATION_Z_Case:
             lda     #>ROTATION_Z_CASE_PG
             sta     TXPTR+1
             jsr     DisplayPage
-            jsr     GetKey
             rts
 
 ;============================================================================
@@ -157,7 +157,7 @@ ROTATION_Z_TEST_PG:
             .byte   BRD_C, COLOR_GREEN
             .byte   SCR_C, COLOR_BLUE
             .byte   CLS
-            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON
             .byte   "ROTATION Z TEST"
             .byte   KEY_REVERSE_OFF, 0
             .byte   NEXTROW

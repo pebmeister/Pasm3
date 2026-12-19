@@ -255,7 +255,7 @@ Test_MAT4_MUL_PG:
             .byte   BRD_C, COLOR_GREEN
             .byte   SCR_C, COLOR_BLUE
             .byte   CLS
-            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON, "MAT4 MUL TEST", KEY_REVERSE_OFF, 0
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MAT4 MUL TEST", KEY_REVERSE_OFF, 0
             .byte   NEXTROW
             .byte   ENDPAGE
 

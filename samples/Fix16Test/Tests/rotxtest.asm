@@ -79,6 +79,7 @@ Test_ROTATION_X:
             jmp     @Test_ROT_X_LOOP
 
 @Exit
+            jsr     GetKey
             rts
 
 
@@ -102,7 +103,6 @@ Display_ROTATION_X_Case:
             sta     TXPTR + 1
             jsr     DisplayPage
 
-            jsr     GetKey
             rts
 
 
@@ -254,7 +254,7 @@ ROTATION_X_TEST_PG:
             .byte   BRD_C, COLOR_GREEN
             .byte   SCR_C, COLOR_BLUE
             .byte   CLS
-            .byte   STRING, KEY_WHITE, KEY_REVERSE_ON
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON
             .byte   "ROTATION X TEST"
             .byte   KEY_REVERSE_OFF, 0
             .byte   NEXTROW

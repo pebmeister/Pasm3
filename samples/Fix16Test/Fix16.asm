@@ -579,4 +579,3 @@ FIX16_DIV2:
         bpl     @Shift
 
         rts
-
