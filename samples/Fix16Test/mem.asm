@@ -135,7 +135,8 @@ LOC:
 
 PROJECT_VERTEX_PTR:
         .ds     2
-
+PROJECT_VERTEX_DEST_PTR
+        .ds     2
 PROJECT_VERTEX_COUNT:
         .ds     1
 
@@ -160,7 +161,7 @@ MD_EXP_PTR:
         .endif
 
         * = SV_PC
-        
+
 ; ============================================
 ; C64 VIC-II COLOR EQUATES
 ; ============================================
