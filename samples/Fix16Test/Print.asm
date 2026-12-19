@@ -17,11 +17,21 @@ SAFE_STROUT_Done:
             rts
 
 ; ====================================================
-; FORMAT_FIX16 Routine (Space-padded for alignment)
+; FORMAT_FIX16
 ;
-; IN: FIXPTR  Pointer to fix16 value
+; IN: FIXPTR -> signed 16.16 value
+;
+; Output layout:
+;   0       Sign / leading space
+;   1-5     Integer (5 digits)
+;   6       Decimal point
+;   7-11    Fraction (5 digits)
+;   12      Null terminator
 ; ====================================================
+
 FORMAT_FIX16:
+
+            ; Copy input value.
             ldy     #0
             lda     (FIXPTR),y
             sta     FMT_VAL
@@ -35,16 +45,20 @@ FORMAT_FIX16:
             lda     (FIXPTR),y
             sta     FMT_VAL+3
 
-            ; Set uniform offsets for both positive and negative (Index 0 reserved for sign/space)
+            ; Configure string positions.
             lda     #1
             sta     FMT_INTOFF
-            lda     #6
+
+            lda     #7
             sta     FMT_FRACOFF
-            lda     #10
-            sta     FMT_DIG5IDX
+
             lda     #11
+            sta     FMT_DIG5IDX
+
+            lda     #12
             sta     FMT_NULLIDX
 
+            ; Determine sign.
             lda     FMT_VAL+3
             bmi     FORMAT_FIX16_NegativeNumber
 
@@ -53,158 +67,195 @@ FORMAT_FIX16:
             jmp     FORMAT_FIX16_FormatCore
 
 FORMAT_FIX16_NegativeNumber:
+
             lda     #1
             sta     FMT_SIGNFLG
 
+            ; Convert to absolute value.
             lda     FMT_VAL
             eor     #$ff
             sta     FMT_VAL
+
             lda     FMT_VAL+1
             eor     #$ff
             sta     FMT_VAL+1
+
             lda     FMT_VAL+2
             eor     #$ff
             sta     FMT_VAL+2
+
             lda     FMT_VAL+3
             eor     #$ff
             sta     FMT_VAL+3
 
             inc     FMT_VAL
             bne     FORMAT_FIX16_FormatCore
+
             inc     FMT_VAL+1
             bne     FORMAT_FIX16_FormatCore
+
             inc     FMT_VAL+2
             bne     FORMAT_FIX16_FormatCore
+
             inc     FMT_VAL+3
 
 FORMAT_FIX16_FormatCore:
-            ; Put space (' ') for positive, minus ('-') for negative at index 0
+
+            ; Write sign or leading space.
             lda     FMT_SIGNFLG
             bne     FORMAT_FIX16_StoreMinus
+
             lda     #' '
             jmp     FORMAT_FIX16_WriteSign
+
 FORMAT_FIX16_StoreMinus:
+
             lda     #'-'
+
 FORMAT_FIX16_WriteSign:
+
             sta     STRING_BUF
+
+            ;------------------------------------------------
+            ; Convert integer portion (five digits).
+            ;------------------------------------------------
 
             lda     FMT_VAL+2
             sta     TEMP16
+
             lda     FMT_VAL+3
             sta     TEMP16+1
 
             ldx     FMT_INTOFF
-            jsr     U16_TO_4_ASCII
+            jsr     U16_TO_5_ASCII
+
+            ;------------------------------------------------
+            ; Decimal point.
+            ;------------------------------------------------
 
             ldx     FMT_INTOFF
             inx
             inx
             inx
             inx
-            lda     #$2e
+            inx
+
+            lda     #'.'
             sta     STRING_BUF,x
+
+            ;------------------------------------------------
+            ; First four fractional digits.
+            ;------------------------------------------------
 
             lda     FMT_VAL
             sta     SCRATCH_FRAC
+
             lda     FMT_VAL+1
             sta     SCRATCH_FRAC+1
 
-            ; MULT16I_PUSH16_1: SCRATCH_FRAC
+            lda     #0
+            sta     TEMP_PROD32
+            sta     TEMP_PROD32+1
+            sta     TEMP_PROD32+2
 
             lda     #0
-            sta     TEMP_PROD32         ; Result byte 0
-            sta     TEMP_PROD32 + 1     ; Result byte 1
-            sta     TEMP_PROD32 + 2     ; Result byte 2
-            ; A must also start at zero!
-            ; Do this after clearing the destination.
-            lda     #0
-
             ldx     #16
-            MULT16I_l1_1:
-            lsr     SCRATCH_FRAC + 1
+
+MULT16I_l1_1:
+
+            lsr     SCRATCH_FRAC+1
             ror     SCRATCH_FRAC
             bcc     MULT16I_l2_1
 
             tay
             clc
             lda     #<10000
-            adc     TEMP_PROD32 + 2
-            sta     TEMP_PROD32 + 2
+            adc     TEMP_PROD32+2
+            sta     TEMP_PROD32+2
 
             tya
             adc     #>10000
-            MULT16I_l2_1:
+
+MULT16I_l2_1:
+
             ror
-            ror     TEMP_PROD32 + 2
-            ror     TEMP_PROD32 + 1
+            ror     TEMP_PROD32+2
+            ror     TEMP_PROD32+1
             ror     TEMP_PROD32
 
             dex
             bne     MULT16I_l1_1
 
-            sta     TEMP_PROD32 + 3
-            ; MULT16I_POP16_1: SCRATCH_FRAC
+            sta     TEMP_PROD32+3
 
             lda     TEMP_PROD32+2
             sta     TEMP16
+
             lda     TEMP_PROD32+3
             sta     TEMP16+1
 
             ldx     FMT_FRACOFF
             jsr     U16_TO_4_ASCII
 
+            ;------------------------------------------------
+            ; Fifth fractional digit.
+            ;------------------------------------------------
+
             lda     TEMP_PROD32
             sta     SCRATCH_FRAC
+
             lda     TEMP_PROD32+1
             sta     SCRATCH_FRAC+1
 
-            ; MULT16I_PUSH16_2: SCRATCH_FRAC
+            lda     #0
+            sta     TEMP_PROD32
+            sta     TEMP_PROD32+1
+            sta     TEMP_PROD32+2
 
             lda     #0
-            sta     TEMP_PROD32         ; Result byte 0
-            sta     TEMP_PROD32 + 1     ; Result byte 1
-            sta     TEMP_PROD32 + 2     ; Result byte 2
-            ; A must also start at zero!
-            ; Do this after clearing the destination.
-            lda     #0
-
             ldx     #16
-            MULT16I_l1_2:
-            lsr     SCRATCH_FRAC + 1
+
+MULT16I_l1_2:
+
+            lsr     SCRATCH_FRAC+1
             ror     SCRATCH_FRAC
             bcc     MULT16I_l2_2
 
             tay
             clc
             lda     #<10
-            adc     TEMP_PROD32 + 2
-            sta     TEMP_PROD32 + 2
+            adc     TEMP_PROD32+2
+            sta     TEMP_PROD32+2
 
             tya
             adc     #>10
-            MULT16I_l2_2:
+
+MULT16I_l2_2:
+
             ror
-            ror     TEMP_PROD32 + 2
-            ror     TEMP_PROD32 + 1
+            ror     TEMP_PROD32+2
+            ror     TEMP_PROD32+1
             ror     TEMP_PROD32
 
             dex
             bne     MULT16I_l1_2
 
-            sta     TEMP_PROD32 + 3
-            ; MULT16I_POP16_2: SCRATCH_FRAC
+            sta     TEMP_PROD32+3
 
             lda     TEMP_PROD32+2
             clc
             adc     #$30
+
             ldx     FMT_DIG5IDX
             sta     STRING_BUF,x
 
+            ; Null terminator.
             lda     #0
             ldx     FMT_NULLIDX
             sta     STRING_BUF,x
-            rts
 
+            rts
+            
 ; Formatter Workspace Variables
 FMT_VAL:
             .word   $0000
@@ -251,6 +302,61 @@ STRING_BUF:
             .word   $0000
             .word   $0000
 
+; ====================================================
+; U16_TO_5_ASCII
+;
+; IN:
+;   TEMP16 = unsigned 16-bit value
+;   X      = destination offset
+;
+; OUT:
+;   Five ASCII digits written to STRING_BUF
+;
+; Preserves the existing U16_TO_4_ASCII routine.
+; ====================================================
+
+U16_TO_5_ASCII:
+
+            ldy     #$30
+
+U16_TO_5_ASCII_TenThousands:
+
+            sec
+            lda     TEMP16
+            sbc     #<10000
+            sta     TEMP16
+
+            lda     TEMP16+1
+            sbc     #>10000
+            sta     TEMP16+1
+
+            bcc     U16_TO_5_ASCII_Done
+
+            iny
+            jmp     U16_TO_5_ASCII_TenThousands
+
+U16_TO_5_ASCII_Done:
+
+            ; Restore the last unsuccessful subtraction.
+            clc
+            lda     TEMP16
+            adc     #<10000
+            sta     TEMP16
+
+            lda     TEMP16+1
+            adc     #>10000
+            sta     TEMP16+1
+
+            ; Store ten-thousands digit.
+            tya
+            sta     STRING_BUF,x
+            inx
+
+            ; Convert remaining four digits.
+            jsr     U16_TO_4_ASCII
+
+            rts
+            
 ; ====================================================
 ; U16_TO_4_ASCII
 ; ====================================================

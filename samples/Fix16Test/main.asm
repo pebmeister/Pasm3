@@ -18,7 +18,8 @@ Loop:
                 jsr     Test_ROTATION_Z
                 jsr     Test_CONFIG
                 jsr     Test_MODEL
-
+                jsr     Test_FIX16_DIV2
+                
             .endif
 
             inc     Border

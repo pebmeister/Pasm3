@@ -23,6 +23,7 @@
         .inc "fix16subtest.asm"
         .inc "fix16multest.asm"
         .inc "fix16divtest.asm"
+        .inc "fix16div2test.asm"
         .inc "mat4multest.asm"
         .inc "vec3mat4test.asm"
         .inc "rotxtest.asm"
