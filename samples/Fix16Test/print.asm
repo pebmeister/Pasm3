@@ -352,15 +352,6 @@ U16_TO_5_ASCII_Done:
             sta     STRING_BUF,x
             inx
 
-            ; Convert remaining four digits.
-            jsr     U16_TO_4_ASCII
-
-            rts
-            
-; ====================================================
-; U16_TO_4_ASCII
-; ====================================================
-U16_TO_4_ASCII:
             ldy     #$30
 U16_TO_4_ASCII_Thousands:
             sec
