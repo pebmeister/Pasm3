@@ -305,44 +305,37 @@ STRING_BUF:
 ; ====================================================
 ; U16_TO_5_ASCII
 ;
-; IN:
-;   TEMP16 = unsigned 16-bit value
-;   X      = destination offset
+; Input:
+;   TEMP16 = unsigned 16-bit value (0-65535)
+;   X      = destination offset in STRING_BUF
 ;
-; OUT:
-;   Five ASCII digits written to STRING_BUF
+; Output:
+;   Five ASCII digits in STRING_BUF
 ;
-; Preserves the existing U16_TO_4_ASCII routine.
+; TEMP16 is restored to the four-digit remainder.
 ; ====================================================
 
 U16_TO_5_ASCII:
-
             ldy     #$30
 
 U16_TO_5_ASCII_TenThousands:
-
             sec
             lda     TEMP16
             sbc     #<10000
             sta     TEMP16
-
             lda     TEMP16+1
             sbc     #>10000
             sta     TEMP16+1
-
-            bcc     U16_TO_5_ASCII_Done
-
+            bcc     U16_TO_5_ASCII_TenThousandsDone
             iny
             jmp     U16_TO_5_ASCII_TenThousands
 
-U16_TO_5_ASCII_Done:
-
+U16_TO_5_ASCII_TenThousandsDone:
             ; Restore the last unsuccessful subtraction.
             clc
             lda     TEMP16
             adc     #<10000
             sta     TEMP16
-
             lda     TEMP16+1
             adc     #>10000
             sta     TEMP16+1
@@ -352,7 +345,20 @@ U16_TO_5_ASCII_Done:
             sta     STRING_BUF,x
             inx
 
+; ====================================================
+; U16_TO_4_ASCII
+;
+; Input:
+;   TEMP16 = unsigned 16-bit value (0-9999)
+;   X      = destination offset in STRING_BUF
+;
+; Output:
+;   Four ASCII digits in STRING_BUF
+; ====================================================
+
+U16_TO_4_ASCII:
             ldy     #$30
+
 U16_TO_4_ASCII_Thousands:
             sec
             lda     TEMP16
@@ -378,6 +384,7 @@ U16_TO_4_ASCII_ThousandsDone:
             inx
 
             ldy     #$30
+
 U16_TO_4_ASCII_Hundreds:
             sec
             lda     TEMP16
@@ -403,6 +410,7 @@ U16_TO_4_ASCII_HundredsDone:
             inx
 
             ldy     #$30
+
 U16_TO_4_ASCII_Tens:
             sec
             lda     TEMP16
@@ -431,8 +439,9 @@ U16_TO_4_ASCII_TensDone:
             clc
             adc     #$30
             sta     STRING_BUF,x
-            rts
 
+            rts
+            
 ; ====================================================
 ; CLEARSCREEN
 ; ====================================================

@@ -127,7 +127,7 @@ Test_Fix16_Name:
             .byte   STRING, KEY_YELLOW, "FIX A",0
             .byte   TAB, 7
             .byte   STRING, "FIX B",0
-            .byte   TAB, 15
+            .byte   TAB, 18
             .byte   STRING, "RESULT",0
             .byte   ENDPAGE
 
@@ -139,10 +139,10 @@ Test_FIX16_TERM_PG:
             .byte   TAB, 7
             .byte   FIX16
             .word   FIX16_B
-            .byte   TAB, 15
+            .byte   TAB, 18
             .byte   FIX16
             .word   FIX16_C
-            .byte   TAB, 25
+            .byte   TAB, 27
             .byte   STRING
 
 FIX16_RESULT:
