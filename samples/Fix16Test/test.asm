@@ -19,6 +19,7 @@
     
     .ifdef __TEST__
         .inc "fix16test.asm"
+        .inc "fix16cmptest.asm"
         .inc "fix16addtest.asm"
         .inc "fix16subtest.asm"
         .inc "fix16multest.asm"

@@ -125,9 +125,9 @@ Test_Fix16_Name:
             .byte   NEXTROW
             .byte   NEXTROW
             .byte   STRING, KEY_YELLOW, "FIX A",0
-            .byte   TAB, 7
+            .byte   TAB, 9
             .byte   STRING, "FIX B",0
-            .byte   TAB, 18
+            .byte   TAB, 20
             .byte   STRING, "RESULT",0
             .byte   ENDPAGE
 
@@ -136,13 +136,13 @@ Test_FIX16_TERM_PG:
             .byte   STRING, KEY_WHITE, 0
             .byte   FIX16
             .word   FIX16_A
-            .byte   TAB, 7
+            .byte   TAB, 9
             .byte   FIX16
             .word   FIX16_B
-            .byte   TAB, 18
+            .byte   TAB, 20
             .byte   FIX16
             .word   FIX16_C
-            .byte   TAB, 27
+            .byte   TAB, 28
             .byte   STRING
 
 FIX16_RESULT:

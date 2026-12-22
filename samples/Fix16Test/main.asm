@@ -19,7 +19,7 @@ Loop:
                 jsr     Test_CONFIG
                 jsr     Test_MODEL
                 jsr     Test_FIX16_DIV2
-                
+                jsr     Test_FIX16_CMP
             .endif
 
             inc     Border

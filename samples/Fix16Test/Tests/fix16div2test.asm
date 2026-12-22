@@ -24,10 +24,12 @@ Test_FIX16_DIV2:
 
         lda     #'D'
         sta     Test_Fix16_Name
-        lda     #'V'
+        lda     #'I'
         sta     Test_Fix16_Name + 1
-        lda     #'2'
+        lda     #'V'
         sta     Test_Fix16_Name + 2
+        lda     #'2'
+        sta     Test_Fix16_Name + 3
         
         lda     #NUM_FIX16_DIV2_TESTS
         sta     FIX16_NUM_TESTS

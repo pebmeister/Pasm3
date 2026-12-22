@@ -306,7 +306,7 @@ STRING_BUF:
 ; U16_TO_5_ASCII
 ;
 ; Input:
-;   TEMP16 = unsigned 16-bit value (0-65535)
+;   TEMP16 = signed 16-bit value (0-32768)
 ;   X      = destination offset in STRING_BUF
 ;
 ; Output:
