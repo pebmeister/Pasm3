@@ -10,7 +10,7 @@ VERTEX_VISIBILITY       .byte   MAX_MODEL_VERTICES
 PROJECTION_VECTORS      .ds     12 * MAX_MODEL_VERTICES
 HALF_WIDTH              .word   0, 0
 HALF_HEIGHT             .word   0, 0
-
+VISIBLE_PTR             .word   0
 PROJECT_RESULT_PTR      .word   0
 ;============================================================================
 ; INIT_PROJECTION
@@ -29,10 +29,10 @@ INIT_PROJECTION:
 
         ldy     #0
 @CPY_ScreenWidthHeight:
-        lda     Screen_Width,y
+        lda     SCWIDTH,y
         sta     HALF_WIDTH,y
 
-        lda     Screen_Height,y
+        lda     SCHEIGHT,y
         sta     HALF_HEIGHT,y
 
         iny
@@ -62,7 +62,7 @@ INIT_PROJECTION:
         jsr     FIX16_DIV2
 
         ldy     #0
-        lda     #1
+        lda     #0
 @InitVisibility:
         sta     VERTEX_VISIBILITY,y
         iny
@@ -75,6 +75,9 @@ INIT_PROJECTION:
 ;============================================================================
 TRANSFORM_AND_PROJECT
         jsr     INIT_PROJECTION
+        lda     #<VERTEX_VISIBILITY
+        sta     VISIBLE_PTR
+        lda     #>VERTEX_VISIBILITY
 
         ; Get the MODEL_MTRIX
         lda     #<MODEL_MATRIX
@@ -106,8 +109,6 @@ TRANSFORM_AND_PROJECT
         sta     PROJECT_RESULT_PTR
         lda     #>PROJECTION_VECTORS
         sta     PROJECT_RESULT_PTR + 1
-
-        jsr     Display_Projection_Page
 
 @TransformLoop
         lda     @CUR_VERTEX_PTR
@@ -141,6 +142,15 @@ TRANSFORM_AND_PROJECT
         adc     #$00
         sta     @CUR_VERTEX_PTR + 1
 
+
+        clc
+        lda     VISIBLE_PTR
+        adc     #$01
+        sta     VISIBLE_PTR
+        lda     VISIBLE_PTR + 1
+        adc     #0
+        sta     VISIBLE_PTR + 1
+
         inc     @VERT_INDEX  
         lda     @VERT_INDEX
         cmp     PROJECT_VERTEX_COUNT
@@ -152,7 +162,6 @@ TRANSFORM_AND_PROJECT
         .byte   $00
 @CUR_VERTEX_PTR
         .word   $00
-
 TRANSFORMED_VEC
         .ds     12
 
@@ -374,51 +383,75 @@ PROJECT_VERTICES:
 
                 jsr     FIX16_SUB
 
+
+                ;====================================
+                ; SCREEN VISIBILITY
+                ;====================================
+
+                ;------------------------------------
+                ; Check X >= 0
+                ;------------------------------------
+                lda     PROJECT_RESULT_PTR
+                sta     FIX16_A_PTR
+                lda     PROJECT_RESULT_PTR + 1
+                sta     FIX16_A_PTR + 1
+
+                ldy     #3
+                lda     (FIX16_A_PTR),y
+                bmi     @PROJECT_DONE
+
+                ;------------------------------------
+                ; Check X < SCWIDTH
+                ;------------------------------------
+                lda     #<SCWIDTH
+                sta     FIX16_B_PTR
+                lda     #>SCWIDTH
+                sta     FIX16_B_PTR + 1
+
+                jsr     FIX16_CMP
+                bcs     @PROJECT_DONE
+
+                ;------------------------------------
+                ; Check Y >= 0
+                ;------------------------------------
+                clc
+                lda     FIX16_A_PTR
+                adc     #4
+                sta     FIX16_A_PTR
+                lda     FIX16_A_PTR + 1
+                adc     #0
+                sta     FIX16_A_PTR + 1
+
+                ldy     #3
+                lda     (FIX16_A_PTR),y
+                bmi     @PROJECT_DONE
+
+                ;------------------------------------
+                ; Check Y < SCHEIGHT
+                ;------------------------------------
+                lda     #<SCHEIGHT
+                sta     FIX16_B_PTR
+                lda     #>SCHEIGHT
+                sta     FIX16_B_PTR + 1
+
+                jsr     FIX16_CMP
+                bcs     @PROJECT_DONE
+
+                ;------------------------------------
+                ; Vertex is visible
+                ;------------------------------------
+                lda     VISIBLE_PTR
+                sta     FIXPTR
+                lda     VISIBLE_PTR + 1
+                sta     FIXPTR + 1
+                lda     #1
+                ldy     #0
+                sta     (FIXPTR), y
+
+@PROJECT_DONE:                
                 rts
-
-@PROJ_X         .ds     4
-@PROJ_Y         .ds     4
-@VERT_Z         .ds     2
-@TRANS          .ds     2
-
-PROJECT_VERT_PG:
-                .byte   BRD_C, COLOR_GREEN
-                .byte   SCR_C, COLOR_BLUE
-                .byte   CLS
-                .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "PROJECTION", KEY_REVERSE_OFF, 0
-                .byte   NEXTROW
-                .byte   STRING, KEY_YELLOW, "VERTICES ", KEY_WHITE, 0
-                .byte   INT8
-                .word   PROJECT_VERTEX_COUNT
-                .byte   ENDPAGE
-
-PROJECT_ONE_V_PG:
-                .byte   NEXTROW
-                .byte   FIX16
-@TRNS_X
-                .word   0
-                .byte   SPC,SPC
-                .byte   FIX16
-@TRNS_Y
-                .word   0
-                .byte   SPC,SPC
-                .byte   FIX16
-@TRNS_Z
-                .word   0
-                .byte   ENDPAGE
-
-Display_Projection_Page
-                lda     #<PROJECT_VERT_PG
-                sta     TXPTR
-                lda     #>PROJECT_VERT_PG
-                sta     TXPTR + 1
-                jsr     DisplayPage
-                rts
-
-Display_transformed_Vertex  
-                lda     #<PROJECT_ONE_V_PG
-                sta     TXPTR
-                lda     #>PROJECT_ONE_V_PG
-                sta     TXPTR + 1
-                jsr     DisplayPage
-                rts
+@PROJECT_VISIBLE        .byte   0
+@PROJ_X                 .ds     4
+@PROJ_Y                 .ds     4
+@VERT_Z                 .ds     2
+@TRANS                  .ds     2

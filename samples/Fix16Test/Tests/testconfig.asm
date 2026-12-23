@@ -15,11 +15,11 @@ Test_Config_PG:
             .byte   NEXTROW
             .byte   STRING, KEY_YELLOW, "WIDTH:    ", KEY_WHITE, 0
             .byte   FIX16
-            .word   Screen_Width
+            .word   Screen_W
             .byte   TAB, 20
             .byte   STRING, KEY_YELLOW, "HEIGHT:   ", KEY_WHITE, 0
             .byte   FIX16
-            .word   Screen_Height
+            .word   Screen_H
             .byte   NEXTROW
             .byte   STRING, KEY_YELLOW, "NEAR:     ", KEY_WHITE, 0 
             .byte   FIX16

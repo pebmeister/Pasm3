@@ -1,5 +1,5 @@
-        Screen_Width        .word $0000, $0140    ; 320
-        Screen_Height       .word $0000, $00C8    ; 200
+        Screen_W            .word $0000, $0140    ; 320
+        Screen_H            .word $0000, $00C8    ; 200
         Fov                 .word $0000, $01F4    ; 500
         Near_Plane          .word $0000, $0001    ; 1
         Far_Plane           .word $0000, $0064    ; 100
@@ -20,6 +20,8 @@
 NEAR                .ds 4
 FAR                 .ds 4
 FV                  .ds 4
+SCWIDTH             .ds 4
+SCHEIGHT            .ds 4
 
 ;----------------------------------------------------
 ; InitConfig
@@ -101,6 +103,12 @@ InitConfig:
 
         lda     Fov, y
         sta     FV, y
+        
+        lda     Screen_W, y
+        sta     SCWIDTH, y
+
+        lda     Screen_H, y
+        sta     SCHEIGHT, y
         
         iny
         cpy     #$04
