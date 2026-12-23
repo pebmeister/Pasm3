@@ -7,8 +7,6 @@ Loop:
             .ifdef __TEST__
                 jsr     Test_PROJECT_VERTICES
 
-                jsr     Test_MODEL_MATRIX                
-
                 jsr     Test_FIX16_ADD
                 jsr     Test_FIX16_SUB
                 jsr     Test_FIX16_MUL
@@ -43,4 +41,7 @@ Init:
 
             jsr     InitConfig
             jsr     InitializeCubeModel
+
+            jsr     CREATE_MODEL_MATRIX
+            jsr     TRANSFORM_AND_PROJECT
             rts

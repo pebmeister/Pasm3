@@ -7,14 +7,8 @@
 ;
 ; No expected values or pass/fail comparisons.
 ;============================================================================
-
 Test_PROJECT_VERTICES:
 
-            ; Run the projection routine.
-            jsr     PROJECT_VERTICES
-
-@DisplayResults:
-        
             ;------------------------------------
             ; Get number of vertices
             ;------------------------------------
@@ -22,49 +16,88 @@ Test_PROJECT_VERTICES:
             sta     PROJECT_VERTICES_PG@NUMVERTICES
             jsr     Display_Projected_Vertices
 
+            ;------------------------------------
+            ; Point to projected vertex data
+            ;------------------------------------
+            lda     #<PROJECTION_VECTORS
+            sta     MODEL_VERTEX_PTR
+            lda     #>PROJECTION_VECTORS
+            sta     MODEL_VERTEX_PTR + 1
+
             lda     #$00
             sta     @PROJECT_VERTEX_INDEX
+
 @PG_DISPLAY_LOOP
+
+            ;------------------------------------
+            ; Display vertex index
+            ;------------------------------------
+            lda     @PROJECT_VERTEX_INDEX
             sta     PROJECT_ONE_VERT_PG@VERT_INDEX
 
-            lda     @PROJECT_VERTEX_INDEX
-            tya
-            lda     VERTEX_VISIBILITY, y
-            sta     PROJECT_ONE_VERT_PG@VISIBLE
+            ;------------------------------------
+            ; Get visibility flag
+            ;------------------------------------
+         ;   tay
+         ;   lda     VERTEX_VISIBILITY,y
+         ;   sta     PROJECT_ONE_VERT_PG@VISIBLE
 
+            ;------------------------------------
+            ; Screen X
+            ;------------------------------------
             lda     MODEL_VERTEX_PTR
             sta     PROJECT_ONE_VERT_PG@VERT_X
             lda     MODEL_VERTEX_PTR + 1
             sta     PROJECT_ONE_VERT_PG@VERT_X + 1
-            
+
+            ;------------------------------------
+            ; Screen Y (X + 4)
+            ;------------------------------------
             clc
             lda     MODEL_VERTEX_PTR
             adc     #4
             sta     MODEL_VERTEX_PTR
-            lda     #0
-            adc     MD_EXP_PTR + 1
+            lda     MODEL_VERTEX_PTR + 1
+            adc     #0
+            sta     MODEL_VERTEX_PTR + 1
 
             lda     MODEL_VERTEX_PTR
             sta     PROJECT_ONE_VERT_PG@VERT_Y
             lda     MODEL_VERTEX_PTR + 1
-            sta     PROJECT_ONE_VERT_PG@VERT_Y + 1            
+            sta     PROJECT_ONE_VERT_PG@VERT_Y + 1
 
+            ;------------------------------------
+            ; Z (Y + 4)
+            ;------------------------------------
             clc
             lda     MODEL_VERTEX_PTR
             adc     #4
             sta     MODEL_VERTEX_PTR
-            lda     #0
-            adc     MD_EXP_PTR + 1
+            lda     MODEL_VERTEX_PTR + 1
+            adc     #0
+            sta     MODEL_VERTEX_PTR + 1
 
-            lda     #<PROJECT_VERTEX_Z
+            lda     MODEL_VERTEX_PTR
             sta     PROJECT_ONE_VERT_PG@VERT_Z
-            lda     #>PROJECT_VERTEX_Z
-            sta     PROJECT_ONE_VERT_PG@VERT_Z + 1            
+            lda     MODEL_VERTEX_PTR + 1
+            sta     PROJECT_ONE_VERT_PG@VERT_Z + 1
 
             jsr     Display_1_Vertex
 
-            jmp     @Done
-            
+            ;------------------------------------
+            ; Advance to next vertex (Z + 4)
+            ;------------------------------------
+            clc
+            lda     MODEL_VERTEX_PTR
+            adc     #4
+            sta     MODEL_VERTEX_PTR
+            lda     MODEL_VERTEX_PTR + 1
+            adc     #0
+            sta     MODEL_VERTEX_PTR + 1
+
+            ;------------------------------------
+            ; Next vertex?
+            ;------------------------------------
             inc     @PROJECT_VERTEX_INDEX
             lda     @PROJECT_VERTEX_INDEX
             cmp     PROJECT_VERTEX_COUNT
@@ -73,8 +106,10 @@ Test_PROJECT_VERTICES:
 @Done
             jsr     GetKey
             rts
+
 @PROJECT_VERTEX_INDEX
             .byte   0
+
 
 ;============================================================================
 ; DISPLAY PAGES
@@ -101,7 +136,6 @@ PROJECT_VERTICES_PG:
             .byte   FIX16
             .word   HALF_HEIGHT
 
-            
             .byte   NEXTROW
             .byte   ENDPAGE
 ; ===================================================================
@@ -112,9 +146,9 @@ PROJECT_ONE_VERT_PG:
 @VERT_INDEX
             .byte 0
             .byte   STRING, KEY_YELLOW, ") ", KEY_WHITE, 0            
-            .byte   INT8_I
-@VISIBLE
-            .byte   0
+;            .byte   INT8_I
+;@VISIBLE
+;           .byte   0
 
             .byte   SPC, SPC
             .byte   FIX16

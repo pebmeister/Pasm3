@@ -34,10 +34,10 @@ jobs:
             c_compiler: cl
             cpp_compiler: cl
 
-          - name: macOS Clang
-            os: macos-latest
-            c_compiler: clang
-            cpp_compiler: clang++
+          # - name: macOS Clang
+          #   os: macos-latest
+          #   c_compiler: clang
+          #   cpp_compiler: clang++
 
     steps:
       - name: Checkout

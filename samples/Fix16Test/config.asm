@@ -19,6 +19,7 @@
 ; Active projection configuration
 NEAR                .ds 4
 FAR                 .ds 4
+FV                  .ds 4
 
 ;----------------------------------------------------
 ; InitConfig
@@ -92,12 +93,14 @@ InitConfig:
         txa
         sta     TRANS_Z_, y
 
-
         lda     Near_Plane, y
         sta     NEAR, y
         
         lda     Far_Plane, y
         sta     FAR, y
+
+        lda     Fov, y
+        sta     FV, y
         
         iny
         cpy     #$04

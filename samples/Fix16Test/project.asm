@@ -6,27 +6,18 @@ MAX_MODEL_VERTICES = 20
 ;   0 = clipped
 ;   1 = visible
 
-VERTEX_VISIBILITY:
-        .var  VERT_INDEX = 0
-        .while VERT_INDEX < MAX_MODEL_VERTICES -1
-            .word   0
-            .print push
-            .print off
-            VERT_INDEX = VERT_INDEX + 2 
-            .print pop
-        .wend
+VERTEX_VISIBILITY       .byte   MAX_MODEL_VERTICES
+PROJECTION_VECTORS      .ds     12 * MAX_MODEL_VERTICES
+HALF_WIDTH              .word   0, 0
+HALF_HEIGHT             .word   0, 0
 
-HALF_WIDTH              .word 0, 0
-HALF_HEIGHT             .word 0, 0
-PROJECT_VERTEX_Z        .word 0, 0
-
+PROJECT_RESULT_PTR      .word   0
 ;============================================================================
 ; INIT_PROJECTION
 ;
 ; HALF_WIDTH  = Screen_Width / 2
 ; HALF_HEIGHT = Screen_Height / 2
 ;============================================================================
-
 INIT_PROJECTION:
         ldy     #0
         lda     (MODEL_PTR),y
@@ -79,6 +70,91 @@ INIT_PROJECTION:
         bne     @InitVisibility
         rts
 
+;============================================================================
+; TRANSFORM_AND_PROJECT
+;============================================================================
+TRANSFORM_AND_PROJECT
+        jsr     INIT_PROJECTION
+
+        ; Get the MODEL_MTRIX
+        lda     #<MODEL_MATRIX
+        sta     MAT4_A_PTR
+        lda     #>MODEL_MATRIX
+        sta     MAT4_A_PTR + 1
+
+        ; Init VERT_INDEX
+        lda     #$00
+        sta     @VERT_INDEX
+
+        ; @CUR_VERTEX_PTR = MODEL_PTR
+        lda     MODEL_PTR
+        sta     @CUR_VERTEX_PTR
+        lda     MODEL_PTR + 1
+        sta     @CUR_VERTEX_PTR + 1
+
+        ; advance past num vertices 
+        clc
+        lda     @CUR_VERTEX_PTR
+        adc     #1
+        sta     @CUR_VERTEX_PTR
+        lda     @CUR_VERTEX_PTR + 1
+        adc     #0
+        sta     @CUR_VERTEX_PTR + 1
+
+        ; Set the projection result
+        lda     #<PROJECTION_VECTORS
+        sta     PROJECT_RESULT_PTR
+        lda     #>PROJECTION_VECTORS
+        sta     PROJECT_RESULT_PTR + 1
+
+        jsr     Display_Projection_Page
+
+@TransformLoop
+        lda     @CUR_VERTEX_PTR
+        sta     VEC3_IN_PTR
+        lda     @CUR_VERTEX_PTR + 1
+        sta     VEC3_IN_PTR + 1
+
+        lda     #<TRANSFORMED_VEC
+        sta     VEC3_OUT_PTR
+        lda     #>TRANSFORMED_VEC
+        sta     VEC3_OUT_PTR + 1
+
+        jsr     VEC3_MAT4_MUL
+
+
+        jsr     PROJECT_VERTICES
+
+        clc
+        lda     PROJECT_RESULT_PTR
+        adc     #12
+        sta     PROJECT_RESULT_PTR
+        lda     PROJECT_RESULT_PTR + 1
+        adc     #$00
+        sta     PROJECT_RESULT_PTR + 1
+
+        clc
+        lda     @CUR_VERTEX_PTR
+        adc     #12
+        sta     @CUR_VERTEX_PTR
+        lda     @CUR_VERTEX_PTR + 1
+        adc     #$00
+        sta     @CUR_VERTEX_PTR + 1
+
+        inc     @VERT_INDEX  
+        lda     @VERT_INDEX
+        cmp     PROJECT_VERTEX_COUNT
+        bne     @TransformLoop
+
+        rts
+
+@VERT_INDEX
+        .byte   $00
+@CUR_VERTEX_PTR
+        .word   $00
+
+TRANSFORMED_VEC
+        .ds     12
 
 ;============================================================================
 ; PROJECT_VERTICES
@@ -92,39 +168,257 @@ INIT_PROJECTION:
 ;   Total: 12 bytes
 ;
 ; Destination vertex layout:
-;   +0  Screen X (4 bytes)
-;   +4  Screen Y (4 bytes)
-;   Total: 8 bytes
+;   +0  Screen X       (4 bytes)
+;   +4  Screen Y       (4 bytes)
+;   +8  Transformed Z  (4 bytes)
+;   Total: 12 bytes
 ;
 ;============================================================================
 PROJECT_VERTICES:
-        jsr     INIT_PROJECTION
+                ; clear out the result x and y
+                lda     PROJECT_RESULT_PTR
+                sta     TXPTR
+                lda     PROJECT_RESULT_PTR + 1
+                sta     TXPTR + 1
+                lda     #0
+                ldy     #0
+@CLR_LOOP        
+                sta     (TXPTR),y
+                iny
+                cpy     #8
+                bne     @CLR_LOOP
 
-        ; MODEL_PTR points to the model structure.
-        ; First byte is vertex count.
-        ; Vertex data starts at MODEL_PTR + 1.
+                ; copy the z
+                lda     #<TRANSFORMED_VEC
+                sta     FIX16_A_PTR     
+                sta     @TRANS   
+                lda     #>TRANSFORMED_VEC
+                sta     FIX16_A_PTR + 1
+                sta     @TRANS + 1
 
-        clc
-        lda     MODEL_PTR
-        adc     #1
-        sta     MODEL_VERTEX_PTR
+                clc
+                lda     FIX16_A_PTR
+                adc     #8
+                sta     FIX16_A_PTR
+                sta     @VERT_Z
+                lda     FIX16_A_PTR + 1
+                adc     #0
+                sta     FIX16_A_PTR + 1
+                sta     @VERT_Z + 1
 
-        lda     MODEL_PTR + 1
-        adc     #0
-        sta     MODEL_VERTEX_PTR + 1
+                clc
+                lda     TXPTR
+                adc     #8
+                sta     FIX16_B_PTR
+                lda     TXPTR + 1
+                adc     #0
+                sta     FIX16_B_PTR + 1
 
-        ldy     #8
-        lda     (MODEL_VERTEX_PTR),y
-        sta     PROJECT_VERTEX_Z
-        iny
-        lda     (MODEL_VERTEX_PTR),y
-        sta     PROJECT_VERTEX_Z+1
-        iny
-        lda     (MODEL_VERTEX_PTR),y
-        sta     PROJECT_VERTEX_Z+2
-        iny
-        lda     (MODEL_VERTEX_PTR),y
-        sta     PROJECT_VERTEX_Z+3
+                ldy     #0
+@COPYZ
+                lda     (FIX16_A_PTR),y
+                sta     (FIX16_B_PTR),y
+                iny
+                cpy     #4
+                bne     @COPYZ
 
-        rts
+                ; check z < near plane
+                lda     #<NEAR
+                sta     FIX16_B_PTR
+                lda     #>NEAR
+                sta     FIX16_B_PTR + 1
+                
+                jsr     FIX16_CMP
+                bcc     @CLIP
 
+                ; check far plane < z
+                lda     FIX16_A_PTR
+                sta     FIX16_B_PTR
+                lda     FIX16_A_PTR + 1
+                sta     FIX16_B_PTR + 1
+
+                lda     #<FAR
+                sta     FIX16_A_PTR
+                lda     #>FAR
+                sta     FIX16_A_PTR + 1
+
+                jsr     FIX16_CMP
+                bcc     @CLIP
+
+                ; check for zero z
+                ldy     #0
+@ZERO_CHECK
+                lda     (FIX16_B_PTR),y
+                bne     @OKAY
+                iny
+                cpy     #4
+                bne     @ZERO_CHECK
+@CLIP
+                rts
+@OKAY
+                ; PROJ_X = (FOV * vertex.x) / vertex.z;
+
+                ; part 1 ->  PROJ_X = FOV * vertex.x
+                lda     #<FV
+                sta     FIX16_A_PTR
+                lda     #>FV
+                sta     FIX16_A_PTR + 1
+
+                lda     @TRANS
+                sta     FIX16_B_PTR        
+                lda     @TRANS + 1
+                sta     FIX16_B_PTR + 1
+
+                lda     #<@PROJ_X
+                sta     FIX16_RESULT_PTR        
+                lda     #>@PROJ_X
+                sta     FIX16_RESULT_PTR  + 1
+
+                jsr     FIX16_MUL
+
+                ;  part2 -> PROJ_X = PROJ_X / vertex.z
+                lda     FIX16_RESULT_PTR
+                sta     FIX16_A_PTR
+                lda     FIX16_RESULT_PTR + 1
+                sta     FIX16_A_PTR + 1
+
+                lda     @VERT_Z
+                sta     FIX16_B_PTR
+                lda     @VERT_Z + 1
+                sta     FIX16_B_PTR + 1
+
+                jsr     FIX16_DIV
+
+                ; result.x = halfWidth + PROJ_X
+                lda     FIX16_RESULT_PTR
+                sta     FIX16_B_PTR
+                lda     FIX16_RESULT_PTR + 1
+                sta     FIX16_B_PTR + 1
+
+                lda     #<HALF_WIDTH
+                sta     FIX16_A_PTR
+                lda     #>HALF_WIDTH
+                sta     FIX16_A_PTR + 1
+
+                lda     PROJECT_RESULT_PTR
+                sta     FIX16_RESULT_PTR                
+                lda     PROJECT_RESULT_PTR + 1
+                sta     FIX16_RESULT_PTR + 1
+                jsr     FIX16_ADD
+
+                ;PROJ_Y =  (FOV * vertex.y) / vertex.z;
+
+                ; part 1 ->  PROJ_Y = FOV * vertex.y
+                lda     #<FV
+                sta     FIX16_A_PTR
+                lda     #>FV
+                sta     FIX16_A_PTR + 1
+
+                ; advance to y
+                clc
+                lda     @TRANS   
+                adc     #4
+                sta     @TRANS
+                lda     @TRANS + 1
+                adc     #0
+                sta     @TRANS + 1
+
+                lda     @TRANS
+                sta     FIX16_B_PTR        
+                lda     @TRANS + 1
+                sta     FIX16_B_PTR + 1
+
+                lda     #<@PROJ_Y
+                sta     FIX16_RESULT_PTR        
+                lda     #>@PROJ_Y
+                sta     FIX16_RESULT_PTR  + 1
+
+                jsr     FIX16_MUL
+
+                ;  part2 -> PROJ_Y = PROJ_Y / vertex.z
+                lda     FIX16_RESULT_PTR
+                sta     FIX16_A_PTR
+                lda     FIX16_RESULT_PTR + 1
+                sta     FIX16_A_PTR + 1
+
+                lda     @VERT_Z
+                sta     FIX16_B_PTR
+                lda     @VERT_Z + 1
+                sta     FIX16_B_PTR + 1
+
+                jsr     FIX16_DIV
+
+                ; result.y = halfHeight - projectedY;
+                lda     FIX16_RESULT_PTR
+                sta     FIX16_B_PTR
+                lda     FIX16_RESULT_PTR + 1
+                sta     FIX16_B_PTR + 1
+
+                lda     #<HALF_HEIGHT
+                sta     FIX16_A_PTR
+                lda     #>HALF_HEIGHT
+                sta     FIX16_A_PTR + 1
+
+                lda     PROJECT_RESULT_PTR
+                sta     FIX16_RESULT_PTR                
+                lda     PROJECT_RESULT_PTR + 1
+                sta     FIX16_RESULT_PTR + 1
+
+                clc
+                lda     FIX16_RESULT_PTR
+                adc     #4
+                sta     FIX16_RESULT_PTR
+                lda     FIX16_RESULT_PTR + 1
+                adc     #0
+                sta     FIX16_RESULT_PTR + 1
+
+                jsr     FIX16_SUB
+
+                rts
+
+@PROJ_X         .ds     4
+@PROJ_Y         .ds     4
+@VERT_Z         .ds     2
+@TRANS          .ds     2
+
+PROJECT_VERT_PG:
+                .byte   BRD_C, COLOR_GREEN
+                .byte   SCR_C, COLOR_BLUE
+                .byte   CLS
+                .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "PROJECTION", KEY_REVERSE_OFF, 0
+                .byte   NEXTROW
+                .byte   STRING, KEY_YELLOW, "VERTICES ", KEY_WHITE, 0
+                .byte   INT8
+                .word   PROJECT_VERTEX_COUNT
+                .byte   ENDPAGE
+
+PROJECT_ONE_V_PG:
+                .byte   NEXTROW
+                .byte   FIX16
+@TRNS_X
+                .word   0
+                .byte   SPC,SPC
+                .byte   FIX16
+@TRNS_Y
+                .word   0
+                .byte   SPC,SPC
+                .byte   FIX16
+@TRNS_Z
+                .word   0
+                .byte   ENDPAGE
+
+Display_Projection_Page
+                lda     #<PROJECT_VERT_PG
+                sta     TXPTR
+                lda     #>PROJECT_VERT_PG
+                sta     TXPTR + 1
+                jsr     DisplayPage
+                rts
+
+Display_transformed_Vertex  
+                lda     #<PROJECT_ONE_V_PG
+                sta     TXPTR
+                lda     #>PROJECT_ONE_V_PG
+                sta     TXPTR + 1
+                jsr     DisplayPage
+                rts
