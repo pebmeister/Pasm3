@@ -6,7 +6,7 @@ MAX_MODEL_VERTICES = 20
 ;   0 = clipped
 ;   1 = visible
 
-VERTEX_VISIBILITY       .byte   MAX_MODEL_VERTICES
+VERTEX_VISIBILITY       .ds     MAX_MODEL_VERTICES
 PROJECTION_VECTORS      .ds     12 * MAX_MODEL_VERTICES
 HALF_WIDTH              .word   0, 0
 HALF_HEIGHT             .word   0, 0
@@ -75,9 +75,11 @@ INIT_PROJECTION:
 ;============================================================================
 TRANSFORM_AND_PROJECT
         jsr     INIT_PROJECTION
+
         lda     #<VERTEX_VISIBILITY
         sta     VISIBLE_PTR
         lda     #>VERTEX_VISIBILITY
+        sta     VISIBLE_PTR + 1
 
         ; Get the MODEL_MTRIX
         lda     #<MODEL_MATRIX

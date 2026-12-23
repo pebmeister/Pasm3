@@ -27,6 +27,11 @@ Test_PROJECT_VERTICES:
             lda     #$00
             sta     @PROJECT_VERTEX_INDEX
 
+            lda     #<VERTEX_VISIBILITY
+            sta     VISIBLE_PTR
+            lda     #>VERTEX_VISIBILITY
+            sta     VISIBLE_PTR + 1
+
 @PG_DISPLAY_LOOP
 
             ;------------------------------------
@@ -38,9 +43,13 @@ Test_PROJECT_VERTICES:
             ;------------------------------------
             ; Get visibility flag
             ;------------------------------------
-         ;   tay
-         ;   lda     VERTEX_VISIBILITY,y
-         ;   sta     PROJECT_ONE_VERT_PG@VISIBLE
+            lda     VISIBLE_PTR
+            sta     FIXPTR
+            lda     VISIBLE_PTR + 1
+            sta     FIXPTR + 1
+            ldy     #0
+            lda     (FIXPTR),y
+            sta     PROJECT_ONE_VERT_PG@VISIBLE
 
             ;------------------------------------
             ; Screen X
@@ -96,6 +105,17 @@ Test_PROJECT_VERTICES:
             sta     MODEL_VERTEX_PTR + 1
 
             ;------------------------------------
+            ; Advance to next Visible
+            ;------------------------------------
+            clc
+            lda     VISIBLE_PTR
+            adc     #$01
+            sta     VISIBLE_PTR
+            lda     VISIBLE_PTR + 1
+            adc     #$00
+            sta     VISIBLE_PTR + 1
+
+            ;------------------------------------
             ; Next vertex?
             ;------------------------------------
             inc     @PROJECT_VERTEX_INDEX
@@ -146,20 +166,20 @@ PROJECT_ONE_VERT_PG:
 @VERT_INDEX
             .byte 0
             .byte   STRING, KEY_YELLOW, ") ", KEY_WHITE, 0            
-;            .byte   INT8_I
-;@VISIBLE
-;           .byte   0
+            .byte   INT8_I
+@VISIBLE
+            .byte   0
 
-            .byte   SPC, SPC
+            .byte   TAB, 7
             .byte   FIX16
 @VERT_X
             .word   0
             
-            .byte   SPC, SPC
+            .byte   TAB, 20
             .byte   FIX16
 @VERT_Y
             .word   0
-            .byte   SPC, SPC
+            .byte   TAB, 32
             .byte   FIX16
 @VERT_Z
             .word   0
