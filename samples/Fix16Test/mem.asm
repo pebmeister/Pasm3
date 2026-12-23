@@ -158,6 +158,10 @@ VEC3_EXP_PTR:
 MD_EXP_PTR:
         .ds     2
 
+MODEL_VERTEX_PTR 
+        .ds     2
+        
+
         .endif
 
         * = SV_PC

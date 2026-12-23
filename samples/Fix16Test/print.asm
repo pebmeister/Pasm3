@@ -1,7 +1,7 @@
 ; ====================================================
 ; SAFE_STROUT (KERNAL-Backed Drop-in Replacement)
 ; ROM $AB1E so all existing jsr STROUT calls 
-; safely print null-terminated strings via KERNAL $FFEE.
+; safely print null-terminated strings via KERNAL.
 ; ====================================================
 SAFE_STROUT:
             sta     STR_PTR

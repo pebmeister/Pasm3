@@ -134,7 +134,7 @@ BUILD_TRANSLATION:
 
             ; Set flag so we have a new TRANSLATION_MATRIX
             lda     #$01
-            sta     CREATE_TRANSFORM_MATRIX@Translation_Flag
+            sta     CREATE_MODEL_MATRIX@Translation_Flag
 
             rts
 

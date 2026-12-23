@@ -1,0 +1,157 @@
+;============================================================================
+; PROJECT_VERTICES DISPLAY TEST
+;
+; Uses the currently selected model through MODEL_PTR.
+; Displays:
+;   Vertex | Visible | Screen X | Screen Y | Z
+;
+; No expected values or pass/fail comparisons.
+;============================================================================
+
+Test_PROJECT_VERTICES:
+
+            ; Run the projection routine.
+            jsr     PROJECT_VERTICES
+
+@DisplayResults:
+        
+            ;------------------------------------
+            ; Get number of vertices
+            ;------------------------------------
+            lda     PROJECT_VERTEX_COUNT
+            sta     PROJECT_VERTICES_PG@NUMVERTICES
+            jsr     Display_Projected_Vertices
+
+            lda     #$00
+            sta     @PROJECT_VERTEX_INDEX
+@PG_DISPLAY_LOOP
+            sta     PROJECT_ONE_VERT_PG@VERT_INDEX
+
+            lda     @PROJECT_VERTEX_INDEX
+            tya
+            lda     VERTEX_VISIBILITY, y
+            sta     PROJECT_ONE_VERT_PG@VISIBLE
+
+            lda     MODEL_VERTEX_PTR
+            sta     PROJECT_ONE_VERT_PG@VERT_X
+            lda     MODEL_VERTEX_PTR + 1
+            sta     PROJECT_ONE_VERT_PG@VERT_X + 1
+            
+            clc
+            lda     MODEL_VERTEX_PTR
+            adc     #4
+            sta     MODEL_VERTEX_PTR
+            lda     #0
+            adc     MD_EXP_PTR + 1
+
+            lda     MODEL_VERTEX_PTR
+            sta     PROJECT_ONE_VERT_PG@VERT_Y
+            lda     MODEL_VERTEX_PTR + 1
+            sta     PROJECT_ONE_VERT_PG@VERT_Y + 1            
+
+            clc
+            lda     MODEL_VERTEX_PTR
+            adc     #4
+            sta     MODEL_VERTEX_PTR
+            lda     #0
+            adc     MD_EXP_PTR + 1
+
+            lda     #<PROJECT_VERTEX_Z
+            sta     PROJECT_ONE_VERT_PG@VERT_Z
+            lda     #>PROJECT_VERTEX_Z
+            sta     PROJECT_ONE_VERT_PG@VERT_Z + 1            
+
+            jsr     Display_1_Vertex
+
+            jmp     @Done
+            
+            inc     @PROJECT_VERTEX_INDEX
+            lda     @PROJECT_VERTEX_INDEX
+            cmp     PROJECT_VERTEX_COUNT
+            bne     @PG_DISPLAY_LOOP
+
+@Done
+            jsr     GetKey
+            rts
+@PROJECT_VERTEX_INDEX
+            .byte   0
+
+;============================================================================
+; DISPLAY PAGES
+;============================================================================
+
+PROJECT_VERTICES_PG:
+
+            .byte   BRD_C, COLOR_GREEN
+            .byte   SCR_C, COLOR_BLUE
+            .byte   CLS
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "PROJECTION ", KEY_REVERSE_OFF, 0
+            .byte   NEXTROW
+
+            .byte   STRING, KEY_YELLOW, "VERTICES: ", KEY_WHITE, 0
+            .byte   INT8_I
+@NUMVERTICES            
+            .byte  0
+            .byte   NEXTROW
+            .byte   STRING, KEY_YELLOW, "HALF WIDTH: ", KEY_WHITE, 0
+            .byte   FIX16
+            .word   HALF_WIDTH
+            .byte   SPC, SPC
+            .byte   STRING, KEY_YELLOW, "HALF HEIGHT: ", KEY_WHITE, 0
+            .byte   FIX16
+            .word   HALF_HEIGHT
+
+            
+            .byte   NEXTROW
+            .byte   ENDPAGE
+; ===================================================================
+
+PROJECT_ONE_VERT_PG:
+            .byte   NEXTROW
+            .byte   INT8_I
+@VERT_INDEX
+            .byte 0
+            .byte   STRING, KEY_YELLOW, ") ", KEY_WHITE, 0            
+            .byte   INT8_I
+@VISIBLE
+            .byte   0
+
+            .byte   SPC, SPC
+            .byte   FIX16
+@VERT_X
+            .word   0
+            
+            .byte   SPC, SPC
+            .byte   FIX16
+@VERT_Y
+            .word   0
+            .byte   SPC, SPC
+            .byte   FIX16
+@VERT_Z
+            .word   0
+            .byte   ENDPAGE
+
+;============================================================================
+; DISPLAY PROJECTED VERTICES
+;============================================================================
+
+Display_Projected_Vertices
+            lda     #<PROJECT_VERTICES_PG
+            sta     TXPTR
+            lda     #>PROJECT_VERTICES_PG
+            sta     TXPTR + 1
+
+            jsr     DisplayPage
+            rts
+
+Display_1_Vertex
+            lda     #<PROJECT_ONE_VERT_PG
+            sta     TXPTR
+            lda     #>PROJECT_ONE_VERT_PG
+            sta     TXPTR + 1
+
+            jsr     DisplayPage
+            rts
+
+Test_PROJECT_C_VERTEX
+            .byte   0

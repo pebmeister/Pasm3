@@ -41,6 +41,8 @@ Test_FIX16_CMP:
             sta     Test_Fix16_Name + 1
             lda     #'P'
             sta     Test_Fix16_Name + 2
+            lda     #' '
+            sta     Test_Fix16_Name + 3
 
             lda     #NUM_FIX16_CMP_TESTS
             sta     FIX16_NUM_TESTS

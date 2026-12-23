@@ -5,7 +5,9 @@
 
 Loop:
             .ifdef __TEST__
-                jsr     Test_TRANSFORM_MATRIX                
+                jsr     Test_PROJECT_VERTICES
+
+                jsr     Test_MODEL_MATRIX                
 
                 jsr     Test_FIX16_ADD
                 jsr     Test_FIX16_SUB

@@ -1,10 +1,10 @@
 
 ;============================================================================
-; CREATE TRANSFORM MATRIX
+; CREATE MODEL MATRIX
 ;
 ; Builds the final 4x4 transformation matrix using:
 ;
-;       TRANSFORM_MATRIX = TRANSLATION_MATRIX * ROT_SCALE_MATRIX
+;       MODEL_MTRIX = TRANSLATION_MATRIX * ROT_SCALE_MATRIX
 ;
 ;       ROT_SCALE_MATRIX = ROT_MATRIX * SCALING_MATRIX
 ;
@@ -23,7 +23,7 @@
 ;           When non-zero:
 ;               ROT_SCALE_MATRIX is rebuilt.
 ;               @Translation_Flag is also set to indicate that the final
-;               TRANSFORM_MATRIX must be rebuilt.
+;               MODEL_MATRIX must be rebuilt.
 ;
 ;       @Translation_Flag
 ;           Indicates that TRANSLATION_MATRIX has changed, or that
@@ -31,10 +31,10 @@
 ;
 ;           Set by:
 ;               BUILD_TRANSLATION
-;               CREATE_TRANSFORM_MATRIX (when ROT_SCALE_MATRIX is rebuilt)
+;               CREATE_MODEL_MATRIX (when ROT_SCALE_MATRIX is rebuilt)
 ;
 ;           When non-zero:
-;               TRANSFORM_MATRIX is rebuilt.
+;               MODEL is rebuilt.
 ;
 ;       @Transform_Flag
 ;           Output flag indicating whether TRANSFORM_MATRIX was rebuilt
@@ -62,15 +62,15 @@
 ;
 ; Outputs:
 ;       ROT_SCALE_MATRIX
-;       TRANSFORM_MATRIX
+;       MODEL_MATRIX
 ;       @Transform_Flag
 ;
 ;============================================================================
 
-CREATE_TRANSFORM_MATRIX:
+CREATE_MODEL_MATRIX:
             lda     #$00
             sta     @ROT_Scale_Flag
-            sta     @Transform_Flag
+            sta     @Model_Flag
             sta     @Translation_Flag
 
             jsr     BUILD_ROTATION_MATRIX
@@ -79,7 +79,7 @@ CREATE_TRANSFORM_MATRIX:
 
             ; check if ROT_MATRIX or SCALING_MATRIX changed
             lda     @ROT_SCALE_Flag
-            beq     @BUILD_TRANSFORM_MAT
+            beq     @BUILD_MODEL_MAT
 
             ; MAT4_A_PTR = ROT_MATRIX
             lda     #<ROT_MATRIX
@@ -106,7 +106,7 @@ CREATE_TRANSFORM_MATRIX:
             lda     #02
             sta     @Translation_Flag
 
-@BUILD_TRANSFORM_MAT
+@BUILD_MODEL_MAT
             ; check if TRANSLATION_MATRIX or @ROT_SCALE_MATRIX changed
             lda     @Translation_Flag
             beq     @Done
@@ -124,22 +124,22 @@ CREATE_TRANSFORM_MATRIX:
             sta     MAT4_B_PTR + 1
 
             ; MAT4_C_PTR = TRANSFORM_MATRIX
-            lda     #<TRANSFORM_MATRIX
+            lda     #<MODEL_MATRIX
             sta     MAT4_C_PTR
-            lda     #>TRANSFORM_MATRIX
+            lda     #>MODEL_MATRIX
             sta     MAT4_C_PTR + 1
 
-            ; TRANSFORM_MATRIX = TRANSLATION_MATRIX * @ROT_SCALE_MATRIX
+            ; MODEL_MATRIX = TRANSLATION_MATRIX * @ROT_SCALE_MATRIX
             jsr     MAT4_MUL
 
             lda     #$01
-            sta     @Transform_Flag
+            sta     @Model_Flag
 @Done
             rts
 
 @ROT_Scale_Flag     .byte   0
 @Translation_Flag   .byte   0
-@Transform_Flag     .byte   0
+@Model_Flag     .byte   0
 
 @ROT_SCALE_MATRIX   .ds     64
-TRANSFORM_MATRIX    .ds     64
+MODEL_MATRIX    .ds     64

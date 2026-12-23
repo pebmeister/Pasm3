@@ -7,13 +7,13 @@
     .inc "Mat4.asm"
     .inc "mem.asm"
     .inc "model.asm"
+    .inc "modelmatrix.asm"
     .inc "page.asm"
     .inc "print.asm"
     .inc "project.asm"
     .inc "rot.asm"
     .inc "scale.asm"
     .inc "sin.asm"
-    .inc "transform.asm"
     .inc "translation.asm"
     .inc "trig.asm"
     
@@ -32,5 +32,6 @@
         .inc "rotztest.asm"
         .inc "testconfig.asm"
         .inc "testmodel.asm"
-        .inc "testtransform.asm"
+        .inc "testproject.asm"
+        .inc "testmodelmatrix.asm"
     .endif

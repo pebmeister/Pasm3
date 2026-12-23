@@ -1,10 +1,10 @@
 
-Test_TRANSFORM_MATRIX:
-            jsr     CREATE_TRANSFORM_MATRIX
+Test_MODEL_MATRIX:
+            jsr     CREATE_MODEL_MATRIX
 
-            lda     #<TRANSFORM_MATRIX
+            lda     #<MODEL_MATRIX
             sta     TMP
-            lda     #>TRANSFORM_MATRIX
+            lda     #>MODEL_MATRIX
             sta     TMP + 1
  
             lda     TMP
@@ -27,22 +27,22 @@ Test_TRANSFORM_MATRIX:
             SV TR32
             SV TR33
 
-            lda     #<Test_TRANSFORM_MATRIX_PG
+            lda     #<Test_MODEL_MATRIX_PG
             sta     TXPTR
-            lda     #>Test_TRANSFORM_MATRIX_PG
+            lda     #>Test_MODEL_MATRIX_PG
             sta     TXPTR + 1
             jsr     DisplayPage
             
             jsr     GetKey
             rts
 
-Test_TRANSFORM_MATRIX_PG:
+Test_MODEL_MATRIX_PG:
             .byte   BRD_C, COLOR_GREEN
             .byte   SCR_C, COLOR_BLUE
             .byte   CLS
 
             .byte   CLS
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "TRANSFORM MATRIX", KEY_REVERSE_OFF, KEY_WHITE, 0
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "MODEL MATRIX", KEY_REVERSE_OFF, KEY_WHITE, 0
             .byte   NEXTROW
 
             .byte   FIX16
