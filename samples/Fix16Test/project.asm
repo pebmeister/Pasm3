@@ -124,8 +124,6 @@ TRANSFORM_AND_PROJECT
         sta     VEC3_OUT_PTR + 1
 
         jsr     VEC3_MAT4_MUL
-
-
         jsr     PROJECT_VERTICES
 
         clc
