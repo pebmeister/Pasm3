@@ -1,10 +1,13 @@
+    .inc "macros.asm"
 
     .inc "main.asm"
 
     .inc "config.asm"
+    .inc "drawmodel.asm"
     .inc "fix16.asm"
+    .inc "gr.asm"
     .inc "keys.asm"
-    .inc "Mat4.asm"
+    .inc "mat4.asm"
     .inc "mem.asm"
     .inc "model.asm"
     .inc "modelmatrix.asm"
@@ -14,6 +17,7 @@
     .inc "rot.asm"
     .inc "scale.asm"
     .inc "sin.asm"
+    .inc "switchmode.asm"
     .inc "translation.asm"
     .inc "trig.asm"
     

@@ -11,7 +11,7 @@ Test_Config_PG:
             .byte   BRD_C, COLOR_GREEN
             .byte   SCR_C, COLOR_BLUE
             .byte   CLS
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "CONFIG ", KEY_REVERSE_OFF, 0
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "CONFIG", KEY_REVERSE_OFF, 0
             .byte   NEXTROW
             .byte   STRING, KEY_YELLOW, "WIDTH:    ", KEY_WHITE, 0
             .byte   FIX16

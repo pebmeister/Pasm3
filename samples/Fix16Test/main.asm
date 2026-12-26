@@ -5,6 +5,7 @@
 
 Loop:
             .ifdef __TEST__
+                jsr     SwitchToText
                 jsr     Test_PROJECT_VERTICES
 
                 jsr     Test_FIX16_ADD
@@ -37,11 +38,26 @@ FIX16_C:      .word   0, 0
 
 Init:
             lda     #$36
-            sta     1
+            sta     $01                 ; Configure C64 memory banking:
+            ; LORAM=0, HIRAM=1, CHAREN=1
+            ; BASIC ROM disabled, KERNAL and I/O enabled.                       
 
             jsr     InitConfig
             jsr     InitializeCubeModel
-
             jsr     CREATE_MODEL_MATRIX
-            jsr     TRANSFORM_AND_PROJECT
+            jsr     TRANSFORM_AND_PROJECT           
+            lda     #COLOR_BLACK
+            sta     BORDER
+
+            lda     #0
+            sta     GrahicsMode
+            jsr     SwitchToHGR         ; Turn on graphics memory
+
+            lda     #COLOR_YELLOW
+            jsr     _HGRFColor
+            lda     #COLOR_BLACK
+            jsr     _HGRBColor
+
+            jsr     DRAW_MODEL
+            
             rts

@@ -140,7 +140,7 @@ PROJECT_VERTICES_PG:
             .byte   BRD_C, COLOR_GREEN
             .byte   SCR_C, COLOR_BLUE
             .byte   CLS
-            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "PROJECTION ", KEY_REVERSE_OFF, 0
+            .byte   STRING, KEY_YELLOW, KEY_REVERSE_ON, "PROJECTION", KEY_REVERSE_OFF, 0
             .byte   NEXTROW
 
             .byte   STRING, KEY_YELLOW, "VERTICES: ", KEY_WHITE, 0

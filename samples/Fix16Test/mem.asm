@@ -120,13 +120,7 @@ TXPTR:
 TEMP16:
         .ds     2
 
-TMP:
-        .ds     2
-
 FIXPTR:
-        .ds     2
-
-LOC:
         .ds     2
 
 ;----------------------------------------------------------------------------
@@ -161,30 +155,40 @@ MD_EXP_PTR:
 MODEL_VERTEX_PTR 
         .ds     2
         
-
         .endif
 
-        * = SV_PC
+        XCOORD  .ds 2
+        LOC     .ds 2
+        DX      .ds 2
+        DY      .ds 2
+        XS      .ds 2
+        YS      .ds 2
+        K1      .ds 2
+        K2      .ds 2
+        _D      .ds 2
+        _Y      .ds 1
+        TMP     .ds 2
+        YCOL    .ds 2
+        COLORPTR .ds 2
+        X0      .ds 2
+        X1      .ds 2
+        Y0      .ds 1
+        Y1      .ds 1
+        XDIST   .ds 2
+        YDIST   .ds 2
+        StartX  .ds 2
+        COLOR   .ds 1
+        _X      = XCOORD
+        COUNTER = LOC
+        CURLOC  = DX
+        XD      = YCOL
 
-; ============================================
-; C64 VIC-II COLOR EQUATES
-; ============================================
-            COLOR_BLACK         = 0
-            COLOR_WHITE         = 1
-            COLOR_RED           = 2
-            COLOR_CYAN          = 3
-            COLOR_PURPLE        = 4
-            COLOR_GREEN         = 5
-            COLOR_BLUE          = 6
-            COLOR_YELLOW        = 7
-            COLOR_ORANGE        = 8
-            COLOR_BROWN         = 9
-            COLOR_LIGHT_RED     = 10
-            COLOR_DARK_GREY     = 11       ; Also known as Grey 1
-            COLOR_MEDIUM_GREY   = 12       ; Also known as Grey 2
-            COLOR_LIGHT_GREEN   = 13
-            COLOR_LIGHT_BLUE    = 14
-            COLOR_LIGHT_GREY    = 15       ; Also known as Grey 3
+
+DRAW_FACE_PTR          .ds  2
+DRAW_PROJ_PTR          .ds  2
+
+
+        * = SV_PC
 
             GETIN               = $f13e
             CHRIN               = $f157
