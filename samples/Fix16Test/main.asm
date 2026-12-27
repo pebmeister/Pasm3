@@ -42,10 +42,6 @@ Init:
             ; LORAM=0, HIRAM=1, CHAREN=1
             ; BASIC ROM disabled, KERNAL and I/O enabled.                       
 
-            jsr     InitConfig
-            jsr     InitializeCubeModel
-            jsr     CREATE_MODEL_MATRIX
-            jsr     TRANSFORM_AND_PROJECT           
             lda     #COLOR_BLACK
             sta     BORDER
 
@@ -58,6 +54,15 @@ Init:
             lda     #COLOR_BLACK
             jsr     _HGRBColor
 
+            jsr     HGRCls
+            jsr     ClearColor
+
+
+            jsr     InitConfig
+            jsr     InitializeCubeModel
+
+            jsr     CREATE_MODEL_MATRIX
+            jsr     TRANSFORM_AND_PROJECT   
             jsr     DRAW_MODEL
             
             rts
