@@ -134,6 +134,10 @@ PROJECT_VERTEX_DEST_PTR
 PROJECT_VERTEX_COUNT:
         .ds     1
 
+
+FACE_PTR
+        .ds 2
+        
 ;----------------------------------------------------------------------------
 ; Test variables
 ;----------------------------------------------------------------------------
@@ -152,10 +156,10 @@ VEC3_EXP_PTR:
 MD_EXP_PTR:
         .ds     2
 
-MODEL_VERTEX_PTR 
         .ds     2
         
         .endif
+MODEL_VERTEX_PTR:
 
         XCOORD  .ds 2
         LOC     .ds 2
@@ -182,11 +186,6 @@ MODEL_VERTEX_PTR
         COUNTER = LOC
         CURLOC  = DX
         XD      = YCOL
-
-
-DRAW_FACE_PTR          .ds  2
-DRAW_PROJ_PTR          .ds  2
-
 
         * = SV_PC
 

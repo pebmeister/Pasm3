@@ -53,6 +53,16 @@ Init:
             jsr     HGRCls
             jsr     ClearColor
 
+    
+
+            MOVE16I X0, 50
+            MOVE8I  Y0, 10
+            MOVE16I X1, 150
+            MOVE8I  Y1, 180
+            jsr     _LINE
+            
+            jmp     Loop
+
 
             jsr     InitConfig
             jsr     InitializeCubeModel
