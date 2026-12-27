@@ -579,3 +579,7 @@ FIX16_DIV2:
         bpl     @Shift
 
         rts
+
+FIX16_A:      .word   0, 0
+FIX16_B:      .word   0, 0
+FIX16_C:      .word   0, 0
