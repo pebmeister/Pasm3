@@ -32,10 +32,6 @@ GetKey:
             beq     GetKey
             rts
 
-FIX16_A:      .word   0, 0
-FIX16_B:      .word   0, 0
-FIX16_C:      .word   0, 0
-
 Init:
             lda     #$36
             sta     $01                 ; Configure C64 memory banking:
