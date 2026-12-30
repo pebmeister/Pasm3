@@ -13,7 +13,6 @@ ProcessKey:
         rts
 
 ; =================== ROTATION =================== 
-
 +
         cmp     #KEY_E
         bne     +

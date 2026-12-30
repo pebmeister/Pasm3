@@ -23,7 +23,7 @@ Init:
 
             jsr     InitGraphics
             jsr     InitConfig
-            jsr     InitializeOctahedronModel
+            jsr     InitializePyramidModel
 
             jsr     CREATE_MODEL_MATRIX
             jsr     TRANSFORM_AND_PROJECT   

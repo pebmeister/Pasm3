@@ -115,9 +115,8 @@ InitConfig:
         bne     @Loop
         rts
 
-            ROT_DELTA = 5
+        ROT_DELTA = 5
 SCALE_INCREMENT:
             .word   $199a, $0000        ; 0.1
-SCALE_DECREMENT:
-            .word   $e666, $ffff        ; -0.1
+
 
