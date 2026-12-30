@@ -133,8 +133,6 @@ PROJECT_VERTEX_DEST_PTR
         .ds     2
 PROJECT_VERTEX_COUNT:
         .ds     1
-
-
 FACE_PTR
         .ds 2
         
@@ -159,7 +157,6 @@ MD_EXP_PTR:
         .ds     2
         
         .endif
-MODEL_VERTEX_PTR:
 
         XCOORD  .ds 2
         LOC     .ds 2

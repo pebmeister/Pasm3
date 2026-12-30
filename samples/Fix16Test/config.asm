@@ -10,7 +10,7 @@
 
         Tx                  .word $0000, $0000    ; 0
         Ty                  .word $0000, $0000    ; 0
-        Tz                  .word $0000, $0007    ; 7
+        Tz                  .word $0000, $0010    ; 16
 
         Sx                  .word $0000, $0001    ; 1
         Sy                  .word $0000, $0001    ; 1   
@@ -114,3 +114,10 @@ InitConfig:
         cpy     #$04
         bne     @Loop
         rts
+
+            ROT_DELTA = 5
+SCALE_INCREMENT:
+            .word   $199a, $0000        ; 0.1
+SCALE_DECREMENT:
+            .word   $e666, $ffff        ; -0.1
+

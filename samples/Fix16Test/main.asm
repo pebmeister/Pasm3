@@ -1,33 +1,20 @@
 
             .basic_hdr
 
-            jsr     Init        
+            jsr     Init
 
-Loop:            
-            .ifdef __TEST__
-                jsr     SwitchToText
-                jsr     Test_PROJECT_VERTICES
-                jsr     Test_FIX16_ADD
-                jsr     Test_FIX16_SUB
-                jsr     Test_FIX16_MUL
-                jsr     Test_FIX16_DIV
-                jsr     Test_MAT4_MUL
-                jsr     Test_VEC3_MAT4_MUL
-                jsr     Test_ROTATION_X
-                jsr     Test_ROTATION_Y
-                jsr     Test_ROTATION_Z
-                jsr     Test_CONFIG
-                jsr     Test_MODEL
-                jsr     Test_FIX16_DIV2
-                jsr     Test_FIX16_CMP
-            .endif
+Loop:
+            jsr     GetKey
+            jsr     ProcessKey
 
-            inc     Border
+            jsr     CREATE_MODEL_MATRIX
+            jsr     TRANSFORM_AND_PROJECT   
+
+            jsr     HGRCls
+            jsr     DRAW_MODEL
             jmp     Loop
-GetKey:
-            jsr     GETIN
-            beq     GetKey
-            rts
+
+; -------------------------------------------------------------
 Init:
             lda     #$36
             sta     $01                 ; Configure C64 memory banking:
@@ -36,16 +23,15 @@ Init:
 
             jsr     InitGraphics
             jsr     InitConfig
-            jsr     InitializeCubeModel
+            jsr     InitializeOctahedronModel
 
             jsr     CREATE_MODEL_MATRIX
             jsr     TRANSFORM_AND_PROJECT   
             jsr     DRAW_MODEL
-            
-            jsr     GetKey
 
             rts
 
+; -------------------------------------------------------------
 InitGraphics:
             lda     #COLOR_BLACK
             sta     BORDER
@@ -55,19 +41,16 @@ InitGraphics:
             sta     GrahicsMode
             jsr     SwitchToHGR         ; Turn on graphics memory
 
-            lda     #COLOR_WHITE
+            lda     #COLOR_YELLOW
             jsr     _HGRFColor
             lda     #COLOR_BLACK
             jsr     _HGRBColor
 
             jsr     HGRCls
             jsr     ClearColor
-
-;            MOVE16I X0, 50
-;            MOVE8I  Y0, 10
-;            MOVE16I X1, 150
-;            MOVE8I  Y1, 180
-;            jsr     _LINE
-            
-
+            rts
+; -------------------------------------------------------------
+GetKey:
+            jsr     GETIN
+            beq     GetKey
             rts
