@@ -115,8 +115,74 @@ InitConfig:
         bne     @Loop
         rts
 
-        ROT_DELTA = 5
-SCALE_INCREMENT:
+;----------------------------------------------------
+; InitConfig
+;
+; Set intial values and invalidate cache
+;----------------------------------------------------
+
+ResetConfig:
+        ldx     Rx
+        stx     ROT_X_ANGLE
+        ldx     Ry
+        stx     ROT_Y_ANGLE
+        ldx     Rz
+        stx     ROT_Z_ANGLE
+        ldy     #$00
+@Loop
+        ; Scale X
+        lda     Sx, y
+        sta     SCALE_X, y
+        ; Scale Y
+        lda     Sy, y
+        sta     SCALE_Y, y
+        ; Scale Z
+        lda     Sz, y
+        sta     SCALE_Z, y
+        ; Trans X
+        lda     Tx, y
+        sta     TRANS_X, y
+        ; Trans Y
+        lda     Ty, y
+        sta     TRANS_Y, y
+        ; Trans Z
+        lda     Tz, y
+        sta     TRANS_Z, y
+        ; Near Plane
+        lda     Near_Plane, y
+        sta     NEAR, y
+        ; Far Plane
+        lda     Far_Plane, y
+        sta     FAR, y
+        ; Field of View
+        lda     Fov, y
+        sta     FV, y
+        ; screen width        
+        lda     Screen_W, y
+        sta     SCWIDTH, y
+        ; screen height
+        lda     Screen_H, y
+        sta     SCHEIGHT, y
+        
+        iny
+        cpy     #$04
+        bne     @Loop
+        rts
+
+
+ROT_DELTA:   
+            .byte   5
+SCALE_DELTA:
             .word   $199a, $0000        ; 0.1
-
-
+TRANS_DELTA:
+            .word   $199a, $0000        ; 0.1
+NEAR_DELTA:
+            .word   $0000, $0001        ; 1.0
+FAR_DELTA:
+            .word   $0000, $0001        ; 1.0
+FOV_DELTA:
+            .word   $0000, $0010        ; 16.0
+WIDTH_DELTA:
+            .word   $0000, $0010        ; 16.0
+HEIGHT_DELTA:
+            .word   $0000, $0010        ; 16.0

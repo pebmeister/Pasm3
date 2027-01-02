@@ -1,6 +1,5 @@
 
-MAX_MODEL_VERTICES = 20
-
+MAX_MODEL_VERTICES = 255
 
 ; One byte per vertex:
 ;   0 = clipped
